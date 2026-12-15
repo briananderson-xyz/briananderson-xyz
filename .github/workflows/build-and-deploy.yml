@@ -111,7 +111,7 @@ jobs:
           IMAGE_TAG="${IMAGE_NAME}:${GITHUB_SHA}"
           METADATA_FILE="${RUNNER_TEMP}/build-metadata.json"
 
-          docker buildx build --push --metadata-file "$METADATA_FILE" --tag "$IMAGE_TAG" .
+          docker buildx build --platform linux/amd64 --push --metadata-file "$METADATA_FILE" --tag "$IMAGE_TAG" .
           DIGEST=$(jq -r '."containerimage.digest" // empty' "$METADATA_FILE")
           if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "Artifact Registry did not return an immutable digest" >&2
@@ -160,15 +160,23 @@ jobs:
           service_account: ${{ secrets.GCP_WIF_DEV_SA_EMAIL }}
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
         if: steps.config.outputs.ready == 'true'
-      - name: Validate immutable release input
+      - name: Validate immutable release input and resolve Cloud Run image
+        id: release
         if: steps.config.outputs.ready == 'true'
         env:
           IMAGE_REF: ${{ needs.publish-functions.outputs.image_ref }}
+          REGION: ${{ vars.GCP_REGION }}
+          PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
         run: |
-          if [[ ! "$IMAGE_REF" =~ ^[^[:space:]]+-docker\.pkg\.dev/[^[:space:]]+@sha256:[0-9a-f]{64}$ ]]; then
-            echo "Missing registry-confirmed immutable image reference" >&2
+          set -euo pipefail
+          [[ "$IMAGE_REF" == "${REGION}-docker.pkg.dev/${PROJECT_ID}/site-functions/api@"* ]] || {
+            echo "Unexpected dev image repository" >&2
             exit 1
-          fi
+          }
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          RUNTIME_IMAGE=$(node site/scripts/resolve-cloud-run-image.mjs "$IMAGE_REF")
+          echo "runtime_image=$RUNTIME_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Release $IMAGE_REF resolves to $RUNTIME_IMAGE for Cloud Run" >> "$GITHUB_STEP_SUMMARY"
       - name: Capture current dev image digests
         if: steps.config.outputs.ready == 'true'
         env:
@@ -196,7 +204,7 @@ jobs:
         id: deploy
         if: steps.config.outputs.ready == 'true'
         env:
-          IMAGE_REF: ${{ needs.publish-functions.outputs.image_ref }}
+          IMAGE_REF: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
           PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
         run: |
@@ -223,7 +231,7 @@ jobs:
         id: verify
         if: steps.config.outputs.ready == 'true'
         env:
-          EXPECTED_IMAGE: ${{ needs.publish-functions.outputs.image_ref }}
+          EXPECTED_IMAGE: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
         run: |
           set -euo pipefail
@@ -333,7 +341,24 @@ jobs:
             --cache-control="public, max-age=60, must-revalidate"
       - name: Verify dev site
         if: steps.config.outputs.ready == 'true'
-        run: curl --fail-with-body --retry 4 --retry-all-errors --retry-delay 5 https://dev.briananderson.xyz/ >/dev/null
+        run: |
+          set -euo pipefail
+          origin=https://dev.briananderson.xyz
+          curl --fail --retry 4 --retry-all-errors --retry-delay 5 "$origin/" >/dev/null
+          # A 200 alone could be the previous site. Allow the 60-second pointer cache to expire.
+          pointer=content-index-latest.json
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 15 "$origin/$pointer" | cmp -s "site/build/$pointer" -; then
+              break
+            fi
+            if [[ "$attempt" == 8 ]]; then
+              echo "Dev is not serving the content index from this build" >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          filename=$(jq -er '.filename' "site/build/$pointer")
+          curl -fsS --retry 3 --max-time 30 "$origin/$filename" | cmp "site/build/$filename" -
       - name: Report live browser security headers
         if: steps.config.outputs.ready == 'true'
         continue-on-error: true
