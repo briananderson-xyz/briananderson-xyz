@@ -1,7 +1,7 @@
 /**
  * Security-related pure helpers shared by the Express server (`server.ts`)
- * and the request handlers (`handlers.ts`): CORS allowlist headers, CTA link
- * scheme/origin whitelisting, chat history validation, input size caps, and
+ * and the request handlers (`handlers.ts`): CORS allowlist headers,
+ * chat history validation, input size caps, and
  * fit-finder `variant` validation. Kept dependency-free and side-effect-free
  * (module load time excepted) so it can be unit tested directly with
  * `node:test` — see `security.test.ts`.
@@ -94,59 +94,6 @@ export function corsHeadersFor(req: any): Record<string, string> {
 
 // Backward-compatible static export (primary-origin headers) for any external importer
 export const corsHeaders = corsHeadersFor({ headers: {} });
-
-// ---------------------------------------------------------------------------
-// CTA link whitelist
-// ---------------------------------------------------------------------------
-
-/**
- * Whitelists CTA link schemes/targets before a model-controlled link reaches
- * the client. Rejects:
- *  - any embedded backslash (spec-compliant URL parsers — and browsers —
- *    normalize `\` to `/` for special schemes, which is how a "relative"
- *    link like `/\evil.com` actually resolves to `https://evil.com/`)
- *  - ASCII control characters, or leading/trailing whitespace (e.g. a
- *    leading space before `javascript:` that some parsers tolerate)
- *  - protocol-relative `//` links
- * Relative paths (starting with a single `/`) must resolve, against
- * PRIMARY_ORIGIN, to that same origin. Absolute URLs must use the `https:`
- * or `mailto:` scheme (case-insensitive; `new URL().protocol` is always
- * lowercased). Any parse failure is treated as not-allowed. Pure function —
- * safe to unit test directly.
- */
-export function isAllowedCtaLink(link: string): boolean {
-	if (typeof link !== 'string' || link.length === 0) {
-		return false;
-	}
-
-	if (link.includes('\\')) {
-		return false;
-	}
-
-	// eslint-disable-next-line no-control-regex
-	if (/[\x00-\x1f\x7f]/.test(link) || link.trim() !== link) {
-		return false;
-	}
-
-	if (link.startsWith('/')) {
-		if (link.startsWith('//')) {
-			return false;
-		}
-
-		try {
-			return new URL(link, PRIMARY_ORIGIN).origin === PRIMARY_ORIGIN;
-		} catch {
-			return false;
-		}
-	}
-
-	try {
-		const scheme = new URL(link).protocol.toLowerCase();
-		return scheme === 'https:' || scheme === 'mailto:';
-	} catch {
-		return false;
-	}
-}
 
 // ---------------------------------------------------------------------------
 // Input size caps + history validation
@@ -256,8 +203,7 @@ export function buildUntrustedChatContext(
 // Fit-finder / chat `variant` validation
 // ---------------------------------------------------------------------------
 
-// Verified against actual usage: handlers.ts `detectRoleFamily`/
-// `buildFallbackFitAnalysis`/the fit-finder prompt all operate on exactly
+// Verified against actual usage: the fit-finder prompt and résumé routes all operate on exactly
 // this 3-value set (types.ts `FitFinderRequest['variant']` /
 // `ChatRequest['variant']`). There is no 'default' variant in this codebase.
 export const ALLOWED_VARIANTS = ['leader', 'ops', 'builder'] as const;

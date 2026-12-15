@@ -33,6 +33,39 @@ const production = await loadWorkflow(productionPath);
 const terraformPr = await loadWorkflow(terraformPrPath);
 const terraformApply = await loadWorkflow(terraformApplyPath);
 const uiValidate = await loadWorkflow(uiValidatePath);
+for (const [name, { source }] of [
+  ["dev", automatic],
+  ["production", production]
+]) {
+  expect(
+    source.includes("--update-env-vars ") &&
+      source.includes("--update-secrets ") &&
+      !/--(?:set|clear|remove)-(?:env-vars|secrets)|AI_ENABLED=|RATE_LIMIT_\w+=/.test(source),
+    name + " deployment must preserve operational settings and unrelated secrets"
+  );
+  expect(
+    source.includes("bash site/scripts/smoke-services.sh " + (name === "dev" ? "dev" : "prod")),
+    name + " deployment must check both service responses"
+  );
+  const sync = source.split("gcloud storage rsync site/build/ ").at(1)?.split("\n      - ")[0];
+  const exclude = sync?.match(/--exclude='([^']+)'/)?.[1];
+  const preserved = exclude && new RegExp(exclude);
+  expect(
+    source.includes("rsync site/build/_app/immutable ") &&
+      preserved &&
+      [
+        "_app/immutable/nodes/a.js",
+        "content-index.1234abcd.json",
+        "content-index.json",
+        "content-index-latest.json"
+      ].every((path) => preserved.test(path)) &&
+      ["_app/version.json", "index.html", "projects/old/index.html"].every(
+        (path) => !preserved.test(path)
+      ),
+    name + " sync must retain cached assets and respect separate index TTLs"
+  );
+}
+
 const automaticOn = automatic.workflow.on;
 const productionOn = production.workflow.on;
 const terraformPrOn = terraformPr.workflow.on;
@@ -77,6 +110,26 @@ for (const jobName of ["publish-functions", "deploy-functions-dev", "deploy-site
   expect(
     job?.steps?.some((step) => step?.id === "config"),
     `${jobName} must safely detect missing bootstrap configuration`
+  );
+}
+
+const devServices = automatic.workflow.jobs?.["deploy-functions-dev"];
+const devSite = automatic.workflow.jobs?.["deploy-site-dev"];
+for (const service of ["chat", "fitfinder"]) {
+  const name = service + "_disabled";
+  expect(
+    devServices?.outputs?.[name] === "${{ steps.smoke.outputs." + name + " }}" &&
+      devSite?.env?.[name.toUpperCase()] === "${{ needs.deploy-functions-dev.outputs." + name + " }}",
+    "Only a verified service shutdown may opt out of dev model checks"
+  );
+}
+for (const command of ["pnpm run test:api", "pnpm run test:ai:evals:smoke"]) {
+  const step = devSite?.steps?.find((item) => item?.run === command);
+  expect(
+    step?.if ===
+      "steps.config.outputs.ready == 'true' && (env.CHAT_DISABLED != 'true' || env.FITFINDER_DISABLED != 'true')" &&
+      !step?.["continue-on-error"],
+    command + " must remain blocking when either dev service is enabled"
   );
 }
 

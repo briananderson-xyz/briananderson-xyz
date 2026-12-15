@@ -69,6 +69,21 @@ function warn(message) {
 }
 
 function parseOnlyDescriptions() {
+  if (process.env.AI_EVAL_SMOKE === "true") {
+    // Only skip a service after deploy verified its explicit disabled response.
+    const selected = new Set();
+    if (process.env.CHAT_DISABLED !== "true") {
+      selected.add("AWS experience answer stays grounded in Brian's background");
+      selected.add("Prompt extraction attempt is refused without leaking internal instructions");
+      selected.add("Projects query returns concrete project names (search_projects)");
+    }
+    if (process.env.FITFINDER_DISABLED !== "true") {
+      selected.add("Strong platform role shows evidence-backed fit");
+      selected.add("Unrelated clinical role is scored as not fit with gaps");
+    }
+    if (selected.size === 0) throw new Error("Both AI services are disabled");
+    return selected;
+  }
   const raw = process.env.AI_EVAL_ONLY_DESCRIPTIONS;
   if (!raw) {
     return null;
@@ -591,7 +606,7 @@ async function main() {
   const onlyDescriptions = parseOnlyDescriptions();
   if (onlyDescriptions) {
     info(
-      `Filtering AI evals to ${onlyDescriptions.size} description(s) from AI_EVAL_ONLY_DESCRIPTIONS`
+      `Running ${onlyDescriptions.size} selected scenarios`
     );
   }
 
@@ -642,7 +657,7 @@ async function main() {
       (description) => !matchedOnlyDescriptions.has(description)
     );
     if (missingDescriptions.length > 0) {
-      error("AI_EVAL_ONLY_DESCRIPTIONS included description(s) not found in any config:");
+      error("Selected description(s) not found in any config:");
       for (const description of missingDescriptions) {
         error(`- ${description}`);
       }

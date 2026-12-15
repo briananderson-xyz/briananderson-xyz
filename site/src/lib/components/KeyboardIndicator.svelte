@@ -56,7 +56,7 @@
 				<span class="text-terminal-text/70">AI Chat</span>
 			</div>
 			<div class="flex items-center justify-between gap-3 py-1.5 text-terminal-text">
-				<kbd class="px-2 py-1 bg-terminal-green/10 border border-terminal-green rounded text-terminal-green font-mono text-xs">{modKey}F</kbd>
+				<kbd class="px-2 py-1 bg-terminal-green/10 border border-terminal-green rounded text-terminal-green font-mono text-xs">{modKey}Shift+F</kbd>
 				<span class="text-terminal-text/70">Fit Finder</span>
 			</div>
 		</div>

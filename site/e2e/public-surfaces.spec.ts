@@ -69,3 +69,47 @@ test.describe("visitor-oriented secondary pages", () => {
     await expect(page.locator("#setup")).toBeVisible();
   });
 });
+
+for (const path of ["/", "/ops/", "/builder/"]) {
+  test(`${path} keeps customers out of the homepage and puts the résumé in reach`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(path);
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "View résumé" })).toBeInViewport();
+    await main.getByRole("button", { name: /show .* more/i }).click();
+    await expect(main).not.toContainText(/Discover Financial|Gordon Food Service|Trident|0\.03%/i);
+    await expect(page.locator("footer a[href='/now/']")).toHaveCount(0);
+  });
+}
+
+test("leader project filter keeps header destinations canonical", async ({ page }) => {
+  await page.goto("/projects/");
+  await page.getByLabel("Variant").selectOption("leader");
+  await expect(page).toHaveURL(/v=leader/);
+  const header = page.locator("header");
+  for (const href of ["/", "/resume/", "/#contact"]) {
+    await expect(header.locator(`a[href="${href}"]`)).toHaveCount(1);
+  }
+});
+
+test("browser Find stays available on the résumé", async ({ page }) => {
+  await page.goto("/resume/");
+  await page.waitForLoadState("networkidle");
+  for (const key of ["Control+f", "Meta+f"]) {
+    await page.keyboard.press(key);
+    await expect(page.getByTestId("fit-finder")).toHaveCount(0);
+  }
+});
+
+test("mobile command suggestions fit the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.getByRole("combobox").fill("help");
+  const options = page.getByRole("listbox");
+  await expect(options).toBeVisible();
+  const bounds = await options.boundingBox();
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(568);
+});

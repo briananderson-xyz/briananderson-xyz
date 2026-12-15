@@ -2,6 +2,7 @@ import fs from "fs";
 import yaml from "js-yaml";
 import path from "path";
 import { PUBLIC_SITE_URL } from "$env/static/public";
+import { loadProofLedger } from "$lib/server/loadProofLedger";
 import { loadResume } from "$lib/server/loadResume";
 
 interface Personal {
@@ -14,6 +15,7 @@ export const prerender = true;
 
 export const GET = async () => {
   const resume = loadResume("resume.yaml");
+  const publishedResults = loadProofLedger().filter((claim) => claim.corroboration);
 
   const personalPath = path.resolve("content/personal.yaml");
   const personalContents = fs.readFileSync(personalPath, "utf-8");
@@ -21,7 +23,7 @@ export const GET = async () => {
 
   const content = `# briananderson.xyz
 
-Personal portfolio and professional site for Brian Anderson - Technical Director & Enterprise Solutions Architect specializing in GenAI, Cloud Native transformation, and DevOps.
+${resume.name} — ${resume.jobTitles.join(" & ")}. ${resume.tagline.trim()}
 
 ---
 
@@ -57,7 +59,7 @@ Personal portfolio and professional site for Brian Anderson - Technical Director
 
 ## Agent API
 
-Live, CORS-enabled Cloud Run endpoints for programmatic interaction. Also reachable through the site's same-origin proxy routes (\`${PUBLIC_SITE_URL}/api/chat\`, \`${PUBLIC_SITE_URL}/api/fit-finder\`), which forward the request body as-is.
+Use the public API host for these requests. The local development proxy is unavailable on the static site.
 
 ### POST https://api.briananderson.xyz/chat
 Conversational Q&A grounded in Brian's resume/project/blog content.
@@ -77,7 +79,7 @@ Response:
 \`\`\`
 
 ### POST https://api.briananderson.xyz/fit-finder
-Analyzes a pasted job description against Brian's background and returns a fit assessment.
+Analyzes a pasted job description against Brian's background. An unverifiable assessment returns HTTP 503 with code analysis_unavailable and no score.
 
 Request:
 \`\`\`json
@@ -147,11 +149,12 @@ ${resume.certificates
 
 ## Featured Work
 
-### Gordon Food Service Modernization
-- **Role:** Senior Technical Principal at Kin + Carta
-- **Achievement:** Designed and evangelized a "Golden Path" for cloud adoption
-- **Impact:** 99% deployment speed improvement, enabling 3,000+ deployments/year
-- **Case Study:** https://cloud.google.com/customers/gordon-food-service
+${publishedResults
+  .map(
+    ({ text, caseStudyRoute, corroboration }) =>
+      `- ${text}. [Project](${PUBLIC_SITE_URL}${caseStudyRoute}) · [${corroboration?.publisher}](${corroboration?.url})`
+  )
+  .join("\n")}
 
 ## Technical Stack
 

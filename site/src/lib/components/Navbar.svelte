@@ -24,7 +24,6 @@
   let showAutocomplete = $state(false);
   let selectedIndex = $state(0);
   let inputElement: HTMLInputElement | undefined;
-  let inputContainerElement = $state<HTMLLabelElement | undefined>(undefined);
   let isFocused = $state(false);
   let blurTimer: ReturnType<typeof setTimeout> | undefined;
   let mobileMenuButton: HTMLButtonElement | undefined;
@@ -139,6 +138,11 @@
       : undefined
   );
 
+  $effect(() => {
+    if (activeOptionId)
+      document.getElementById(activeOptionId)?.scrollIntoView({ block: "nearest" });
+  });
+
   let previousRoute: string | undefined;
 
   $effect(() => {
@@ -244,14 +248,14 @@
   class="sticky top-0 z-40 bg-skin-page/90 backdrop-blur border-b border-skin-border font-mono transition-colors duration-300 print:hidden"
 >
   <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-4">
-    <div class="relative">
+    <div class="relative min-w-0">
       <div
-        class="text-sm md:text-base font-bold tracking-tight text-skin-base flex items-center gap-2 group"
+        class="min-w-0 text-sm md:text-base font-bold tracking-tight text-skin-base flex items-center gap-2 group"
       >
         <a href={addVariant("/", variant)} class="text-skin-accent hover:animate-pulse"
           >guest@briananderson:~$</a
         >
-        <label bind:this={inputContainerElement} class="cursor-text flex items-center gap-0">
+        <label class="min-w-0 cursor-text flex items-center gap-0 overflow-hidden">
           {#if !isFocused && !terminalInput}
             <span class="w-2 h-4 bg-skin-accent animate-terminal-blink" aria-hidden="true"></span>
           {/if}
@@ -307,8 +311,7 @@
           id={commandListId}
           role="listbox"
           aria-label="Terminal commands"
-          class="absolute top-full mt-2 min-w-[320px] z-50 bg-terminal-black border-2 border-terminal-green rounded-lg shadow-2xl font-mono text-sm"
-          style="left: {inputContainerElement?.offsetLeft ?? 0}px;"
+          class="absolute left-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] max-h-[min(65dvh,32rem)] overflow-y-auto z-50 bg-terminal-black border-2 border-terminal-green rounded-lg shadow-2xl font-mono text-sm"
         >
           {#each filteredCommands() as command, index}
             <button
@@ -335,7 +338,7 @@
       {/if}
     </div>
 
-    <nav aria-label="Primary navigation" class="hidden md:flex gap-6 text-sm items-center">
+    <nav aria-label="Primary navigation" class="hidden lg:flex gap-4 text-sm items-center">
       <a
         class="hover:text-skin-accent transition-colors {activeRoute.includes('/resume')
           ? 'text-skin-accent'
@@ -364,6 +367,14 @@
         class="hover:text-skin-accent transition-colors text-skin-muted"
         href={addVariant("/#contact", variant)}>./contact</a
       >
+      <button type="button" class="text-skin-accent hover:underline" onclick={onOpenChat}
+        >Chat</button
+      >
+      <button
+        type="button"
+        class="whitespace-nowrap text-skin-accent hover:underline"
+        onclick={onOpenFitFinder}>Fit Finder</button
+      >
       {#if onOpenShortcutsHelp}
         <KeyboardIndicator onOpenHelp={onOpenShortcutsHelp} />
       {/if}
@@ -373,7 +384,7 @@
     <button
       bind:this={mobileMenuButton}
       type="button"
-      class="md:hidden p-2 text-skin-muted hover:text-skin-accent"
+      class="lg:hidden p-2 text-skin-muted hover:text-skin-accent"
       aria-label={open ? "Close navigation menu" : "Open navigation menu"}
       aria-expanded={open}
       aria-controls={mobileMenuId}
@@ -392,7 +403,7 @@
       id={mobileMenuId}
       aria-label="Mobile navigation"
       transition:slide
-      class="md:hidden border-t border-skin-border bg-skin-page"
+      class="lg:hidden border-t border-skin-border bg-skin-page"
     >
       <div class="mx-auto max-w-6xl px-4 py-3 flex flex-col gap-3 font-mono text-sm">
         <a
@@ -427,6 +438,22 @@
           class="text-skin-muted hover:text-skin-accent"
           onclick={() => closeMobileMenu()}
           href={addVariant("/#contact", variant)}>./contact</a
+        >
+        <button
+          type="button"
+          class="text-left text-skin-accent"
+          onclick={() => {
+            closeMobileMenu();
+            onOpenChat?.();
+          }}>Chat</button
+        >
+        <button
+          type="button"
+          class="text-left text-skin-accent"
+          onclick={() => {
+            closeMobileMenu();
+            onOpenFitFinder?.();
+          }}>Fit Finder</button
         >
         <div class="pt-2 border-t border-skin-border mt-2 flex justify-between items-center">
           <span class="text-xs text-skin-muted">Theme:</span>

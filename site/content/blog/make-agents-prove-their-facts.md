@@ -1,52 +1,58 @@
 ---
 title: What CampFit taught me about reviewing AI facts
 date: 2026-06-18
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-03-08
-summary: "What a kids-camp directory taught me about reviewing AI-extracted facts before people rely on them, with a few parallels to larger systems."
+summary: "A camp listing can contain two perfectly good dates. Picking the wrong one can leave a family waiting until June to register for a camp that filled in March."
 tags: ["AgenticAI", "DataProvenance", "Trust", "Evals", "Builder"]
 keywords: ["provenance", "agent-verification", "evals", "trust-review", "guardrails", "campfit"]
 showTableOfContents: true
 ---
 
-Here is the uncomfortable thing about agentic AI: you are dropping probabilistic behavior into systems that used to be deterministic. That is exactly what makes it powerful, and exactly what makes it easy to get wrong. A model that is right 95% of the time feels amazing in a demo and is a liability in production, because the 5% arrives without a warning label.
+Suppose a camp puts this on its website.
 
-One question I have been asking more often is not just "is the agent smart enough?" but "how do I
-know when it is wrong, before it costs me?"
+> Registration opens March 1. Our first session starts June 8.
 
-For CampFit, the practical answer was to make every extracted fact reviewable before publishing it.
+I need both dates in [CampFit](/projects/campfit/). I want March 1 for a reminder and June 8
+for the family calendar. If an extractor puts June 8 in both fields, I can check the format,
+check the year and even search the page for that exact date. Every check passes.
 
-## A directory taught me this better than any platform
+By the time the reminder goes off, I’m dropping a kid at camp or explaining why we missed it.
 
-I build a lot of infrastructure. But the project that made this concrete was small and personal: [CampFit](/projects/campfit/), a directory that helps Denver parents find and compare kids' camps.
+## What I want to see when I review a date
 
-The fun story is that AI helped me assemble a working app in a weekend. Nobody should care about that. The story I actually care about is what sits underneath it.
+I started CampFit with a spreadsheet of Denver camps. With a handful of rows, I could keep the
+registration pages open while I worked. Once I had software doing the reading, I needed a way
+to get back to the right sentence.
 
-Camp information lives in hundreds of inconsistent websites, PDFs, and registration portals. An agent can crawl and extract all of it in an afternoon. But a parent is about to plan their summer and spend real money around what my app tells them. If the agent got a registration date wrong, that is not a bug report, that is a kid who missed a camp.
+CampFit uses Traverse to read provider pages against a common set of fields. Each extracted
+value arrives as a proposal with its source. In the [Survey workbench](/projects/kontour-survey/),
+I can compare it with the published value and read the passage that led to the change.
 
-So nothing a crawler finds is shown to a parent until it earns it. Every value flows through the same pipeline: **crawl, extract, propose, human review, approved claim.** Each fact carries a trust signal that explains *why* it should be believed, when it was checked, and where it came from. The review workbench, the part that decides which AI-gathered data is trustworthy enough to show, is the actual product. The pretty front end is just what is left over once you trust the data.
+In this example I’d keep June 8 as the session start and reject it as the registration date.
+That decision belongs to one field on one session. It says nothing about next week’s session
+or the price of aftercare.
 
-## The pattern travels, with caveats
+## The next time the page changes
 
-The review pattern also informs some of my work on larger AI and cloud systems, although the risks,
-controls, and people involved are different.
+Now suppose the provider removes the registration paragraph and adds “Join the waitlist.”
+The page is still there. A crawler can still read it. What I’ve lost is the evidence for
+the original reminder.
 
-When a team wants to put an agent into a real workflow, one important failure mode is a confident
-output whose quality is hard to judge. Some of the machinery that helps includes:
+That’s why [Surface](/projects/kontour-surface/) tracks the support for individual claims.
+I want to be able to revisit registration without making someone check the address all over
+again.
 
-- **Evals**, so "it seems better" becomes a number you can regress against. On my own agent tooling I gate changes with promptfoo so a prompt tweak cannot quietly break three other things.
-- **Provenance**, so every claim can be traced back to its source and its freshness, not just asserted.
-- **Verification loops**, so the system checks its own work against something real before a human relies on it. On the factory floor that meant grounding an agent in actual SOPs instead of letting it improvise a repair procedure.
+## Can I make pickup?
 
-The domains are not interchangeable, but they share a useful question: what review layer belongs
-between generated output and a consequential decision?
+A second kind of mistake happens after extraction. Say I need coverage until five and a
+listing says camp ends at three. It mentions aftercare, but gives no hours. Treating that
+as a match leaves two hours of my afternoon riding on a guess.
 
-## Why I keep returning to reviewability
+That distinction made its way into [Kontour’s Directory library](https://github.com/kontourai/directory).
+It takes an explicit unknown value for missing hours. CampFit supplies the rules about
+grade eligibility and pickup. The same library can compare time windows for a workshop
+without knowing anything about school grades.
 
-There is a version of AI adoption that emphasizes velocity while leaving review until later. I prefer
-to make "was that right?" an ordinary question the system can help answer.
-
-Two of my own values sit under all of this: *show the work, evidence over assertion*, and *be honest, especially when it costs something*. It turns out those are not just personality traits. They are a system design spec. An agent that can show its work is one you can actually deploy. One that just asks to be trusted is a demo.
-
-I try to build systems that make outputs reviewable instead of relying on confidence or fluency. It is
-one useful design lens among several, and CampFit made it concrete for me.
+“Call the camp about aftercare” is a useful item on my to-do list. I’d much rather have it
+there in March than discover the gap in the pickup line in June.

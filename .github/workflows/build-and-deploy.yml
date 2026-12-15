@@ -126,12 +126,18 @@ jobs:
   deploy-functions-dev:
     runs-on: ubuntu-latest
     needs: publish-functions
+    outputs:
+      chat_disabled: ${{ steps.smoke.outputs.chat_disabled }}
+      fitfinder_disabled: ${{ steps.smoke.outputs.fitfinder_disabled }}
     if: vars.DEV_DEPLOY_ENABLED == 'true'
     environment: dev
     permissions:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+        with:
+          persist-credentials: false
       - name: Check dev deployment configuration
         id: config
         env:
@@ -202,8 +208,8 @@ jobs:
               --image "$IMAGE_REF" \
               --region "$REGION" \
               --platform managed \
-              --set-env-vars "NODE_ENV=production,FUNCTION_TARGET=${target},SITE_URL=https://dev.briananderson.xyz" \
-              --set-secrets "GEMINI_API_KEY=gemini-api-key:latest,ORIGIN_VERIFY_TOKEN=origin-verify-token-dev:latest" \
+              --update-env-vars "NODE_ENV=production,FUNCTION_TARGET=${target},SITE_URL=https://dev.briananderson.xyz" \
+              --update-secrets "GEMINI_API_KEY=gemini-api-key:latest,ORIGIN_VERIFY_TOKEN=origin-verify-token-dev:latest" \
               --service-account "cloud-run-runtime-dev@${PROJECT_ID}.iam.gserviceaccount.com" \
               --max-instances 5 \
               --concurrency 20 \
@@ -237,17 +243,12 @@ jobs:
           echo "Both dev services report $EXPECTED_IMAGE" >> "$GITHUB_STEP_SUMMARY"
       - name: Smoke test dev services
         id: smoke
+        env:
+          REGION: ${{ vars.GCP_REGION }}
         if: steps.config.outputs.ready == 'true'
         run: |
           set -euo pipefail
-          curl --fail-with-body --retry 4 --retry-all-errors --retry-delay 5 \
-            --header "Content-Type: application/json" \
-            --data '{"message":"ping"}' \
-            https://api-dev.briananderson.xyz/chat >/dev/null
-          curl --fail-with-body --retry 4 --retry-all-errors --retry-delay 5 \
-            --header "Content-Type: application/json" \
-            --data '{"jobDescription":"Senior TypeScript developer with React and Node experience"}' \
-            https://api-dev.briananderson.xyz/fit-finder >/dev/null
+          bash site/scripts/smoke-services.sh dev
       - name: Roll back dev services to captured digests
         if: steps.config.outputs.ready == 'true' && failure() && (steps.deploy.outcome == 'failure' || steps.verify.outcome == 'failure' || steps.smoke.outcome == 'failure')
         env:
@@ -262,6 +263,9 @@ jobs:
   deploy-site-dev:
     runs-on: ubuntu-latest
     needs: [validate, deploy-functions-dev]
+    env:
+      CHAT_DISABLED: ${{ needs.deploy-functions-dev.outputs.chat_disabled }}
+      FITFINDER_DISABLED: ${{ needs.deploy-functions-dev.outputs.fitfinder_disabled }}
     if: vars.DEV_DEPLOY_ENABLED == 'true'
     environment: dev
     permissions:
@@ -314,7 +318,7 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         run: |
           set -euo pipefail
-          gcloud storage rsync site/build/_app gs://dev.briananderson.xyz/_app --recursive --cache-control="public, max-age=31536000, immutable"
+          gcloud storage rsync site/build/_app/immutable gs://dev.briananderson.xyz/_app/immutable --recursive --cache-control="public, max-age=31536000, immutable"
           if compgen -G "site/build/content-index.*.json" >/dev/null; then
             gcloud storage cp site/build/content-index.*.json gs://dev.briananderson.xyz/ --cache-control="public, max-age=31536000, immutable"
           fi
@@ -324,10 +328,16 @@ jobs:
           if [ -f site/build/content-index.json ]; then
             gcloud storage cp site/build/content-index.json gs://dev.briananderson.xyz/ --cache-control="public, max-age=300, must-revalidate"
           fi
-          gcloud storage rsync site/build/ gs://dev.briananderson.xyz/ --recursive --delete-unmatched-destination-objects --cache-control="public, max-age=60, must-revalidate"
+          gcloud storage rsync site/build/ gs://dev.briananderson.xyz/ --recursive --delete-unmatched-destination-objects \
+            --exclude='^(_app/immutable/|content-index(-latest|\.[0-9a-f]+)?\.json$)' \
+            --cache-control="public, max-age=60, must-revalidate"
       - name: Verify dev site
         if: steps.config.outputs.ready == 'true'
         run: curl --fail-with-body --retry 4 --retry-all-errors --retry-delay 5 https://dev.briananderson.xyz/ >/dev/null
+      - name: Report live browser security headers
+        if: steps.config.outputs.ready == 'true'
+        continue-on-error: true
+        run: node site/scripts/check-live-headers.mjs https://dev.briananderson.xyz
       - name: Run dev end-to-end checks
         if: steps.config.outputs.ready == 'true'
         working-directory: site
@@ -336,14 +346,14 @@ jobs:
           PUBLIC_SITE_URL: https://dev.briananderson.xyz
         run: pnpm run test:e2e
       - name: Run dev API smoke checks
-        if: steps.config.outputs.ready == 'true'
+        if: steps.config.outputs.ready == 'true' && (env.CHAT_DISABLED != 'true' || env.FITFINDER_DISABLED != 'true')
         working-directory: site
         env:
           SITE_URL: https://api-dev.briananderson.xyz
           SMOKE_TEST: "true"
         run: pnpm run test:api
       - name: Run dev AI behavior smoke gate
-        if: steps.config.outputs.ready == 'true'
+        if: steps.config.outputs.ready == 'true' && (env.CHAT_DISABLED != 'true' || env.FITFINDER_DISABLED != 'true')
         working-directory: site
         env:
           AI_EVAL_BASE_URL: https://api-dev.briananderson.xyz

@@ -30,13 +30,16 @@ function success(message) {
 async function smokeFetch(url, options, retries = SMOKE_TEST ? 3 : 0) {
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await fetch(url, options);
-    if (response.ok || response.status < 500) return response;
+    if (response.ok || response.status < 500 || attempt === retries) return response;
+    if (response.status === 503) {
+      const body = await response.clone().json().catch(() => null);
+      if (body?.code === 'ai_disabled') return response;
+    }
     if (attempt < retries) {
       console.log(`   Retrying (attempt ${attempt + 2}/${retries + 1}) after ${response.status}...`);
       await new Promise(r => setTimeout(r, 2000));
     }
   }
-  return fetch(url, options);
 }
 
 async function validateChatEndpoint() {
@@ -59,14 +62,12 @@ async function validateChatEndpoint() {
     });
 
     if (!response1.ok) {
-      if (response1.status === 503) {
+      if (response1.status === 503 && !SMOKE_TEST) {
         warn('Chat endpoint returned 503 - AI service may not be configured');
         warn('This is expected if GEMINI_API_KEY is not set');
       } else {
         error(`Chat endpoint returned ${response1.status}`);
       }
-      const errorData = await response1.json().catch(() => ({}));
-      console.log('Error details:', errorData);
     } else {
       const data1 = await response1.json();
       if (!data1.response) {
@@ -162,14 +163,12 @@ Required:
     });
 
     if (!response1.ok) {
-      if (response1.status === 503) {
+      if (response1.status === 503 && !SMOKE_TEST) {
         warn('Fit Finder endpoint returned 503 - AI service may not be configured');
         warn('This is expected if GEMINI_API_KEY is not set');
       } else {
         error(`Fit Finder endpoint returned ${response1.status}`);
       }
-      const errorData = await response1.json().catch(() => ({}));
-      console.log('Error details:', errorData);
     } else {
       const data1 = await response1.json();
 
@@ -208,8 +207,8 @@ Required:
             if (!skill.name) {
               error(`Skill ${i} missing name`);
             }
-            if (skill.url && !skill.url.startsWith('http')) {
-              warn(`Skill "${skill.name}" has invalid URL: ${skill.url}`);
+            if (skill.url && !/^\/projects\/[a-z0-9-]+\/$/.test(skill.url)) {
+              error('Skill evidence must link to a portfolio project');
             }
           });
         }
@@ -238,8 +237,8 @@ Required:
           success(`Resume variant recommendation: ${analysis.resumeVariantRecommendation}`);
         }
 
-        if (!analysis.cta || !analysis.cta.text || !analysis.cta.link) {
-          error('Analysis missing CTA (text and link required)');
+        if (!analysis.cta || !analysis.cta.text || analysis.cta.link !== 'mailto:brian@briananderson.xyz') {
+          error('Analysis must use the fixed contact address');
         } else {
           success('Analysis includes CTA');
         }
@@ -300,8 +299,8 @@ async function validateAPIEndpoints() {
   console.log(`   Mode: ${USE_PRODUCTION ? 'PRODUCTION' : SMOKE_TEST ? 'SMOKE TEST' : 'LOCAL/EMULATOR'}`);
   console.log('='.repeat(60));
 
-  await validateChatEndpoint();
-  await validateFitFinderEndpoint();
+  if (!SMOKE_TEST || process.env.CHAT_DISABLED !== 'true') await validateChatEndpoint();
+  if (!SMOKE_TEST || process.env.FITFINDER_DISABLED !== 'true') await validateFitFinderEndpoint();
 
   // Summary
   console.log('\n' + '='.repeat(60));
@@ -315,7 +314,7 @@ async function validateAPIEndpoints() {
 
     if (warningCount > 0 && errorCount === 0) {
       console.log('\n💡 Warnings are expected if AI service is not configured');
-      console.log('   Set GEMINI_API_KEY in Firebase Functions to enable AI features');
+      console.log('   Check the AI service settings and the response code');
     }
 
     if (errorCount > 0) {

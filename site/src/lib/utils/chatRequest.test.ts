@@ -43,3 +43,9 @@ describe("buildChatRequest", () => {
     ]);
   });
 });
+
+it("keeps failed or oversized UTF-8 content out of the next request", () => {
+  const failed = { ...message("user", "rejected", "1"), excludeFromHistory: true };
+  const previous = [failed, message("assistant", "🙂".repeat(513), "2")];
+  expect(buildChatRequest(previous, "next").history).toEqual([]);
+});

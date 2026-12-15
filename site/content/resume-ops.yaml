@@ -5,18 +5,15 @@ jobTitles:
   - Platform Architect
   - Site Reliability Architect
 tagline: >
-  Platform and reliability architect focused on cloud-native delivery, paved-road automation,
-  and observability for both traditional services and AI agent workloads.
-mission: Driving operational excellence and engineering velocity through platform automation, reliability engineering, and Agentic AI.
+  I build deployment pipelines and run cloud migrations. My work has ranged from moving credit card applications to OpenShift to tracing the cost and latency of AI agents.
 email: brian@briananderson.xyz
 location: Denver, CO
 summary: >
-  Platform engineering has always been about one thing: making the path to production reliable
-  enough that teams stop thinking about it. Over 15+ years that meant paved-road CI/CD,
-  zero-downtime migrations, Kubernetes platforms for financial and e-commerce systems, and
-  observability stacks that surface problems before they become incidents. AI agent workloads
-  have the same failure modes as distributed systems: unpredictable behavior, cost spikes,
-  silent failures. I'm applying the same instrumentation and reliability discipline to them.
+  I’ve spent more than 15 years building and operating software. I led the migration of
+  credit card applications to OpenShift and designed a food ordering platform that teams
+  could update while customers placed orders. At AWS I help customers plan migrations
+  and test AI applications. I also build tools to trace agent runs, measure cost and
+  identify which step failed.
 skills:
   Cloud & Infrastructure:
     - name: AWS
@@ -109,7 +106,7 @@ experience:
   - role: Senior Technical Principal
     company: Kin + Carta
     location: Denver, CO
-    description: Led CI/CD platform engineering at Discover Financial and infrastructure standardization at Gordon Food Service.
+    description: Led CI/CD platform engineering for a bank and standardized cloud infrastructure for a food distributor.
     highlights:
       - text: "CI/CD & Platform Engineering (Discover Financial): Led the integration layer for the Trident pipeline, a standardized CI/CD framework spanning 5,000+ applications. Defined Golden Paths and integration playbooks for production adoption, identified gaps in monitoring and observability, implemented AWS integration via Kubernetes Operators, and established deployment strategies (canary, blue/green). Resulted in a 90% reduction in deployment lead time."
         link: /projects/discover-trident/

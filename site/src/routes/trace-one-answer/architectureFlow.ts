@@ -73,7 +73,7 @@ export const architectureStages: readonly ArchitectureStage[] = [
     id: "answer",
     title: "A deterministic path or Gemini produces the answer",
     summary:
-      "Some supported chat questions are answered deterministically from indexed evidence. Other chat and Fit Finder requests use Gemini 2.5 Flash with function calling.",
+      "Some supported chat questions are answered deterministically from indexed evidence. Other chat and Fit Finder requests use Gemini 3.5 Flash-Lite with function calling.",
     scope: "runtime-dependent",
     evidence: "Deterministic responders and Gemini tool loops in handlers.ts",
     details: [
@@ -85,11 +85,11 @@ export const architectureStages: readonly ArchitectureStage[] = [
     id: "return",
     title: "The response is constrained before display",
     summary:
-      "The server normalizes answer data and allowlists Fit Finder CTA links. Chat markdown is converted to HTML and sanitized in the browser before rendering.",
+      "Fit Finder checks matches against the portfolio and uses a fixed contact link. Chat markdown is converted to HTML and sanitized in the browser before rendering.",
     scope: "repo-verified",
     evidence: "security.ts, handlers.ts, sanitize.ts, and ChatMessage.svelte",
     details: [
-      "Disallowed model-controlled CTA links fall back to a repository-owned CTA.",
+      "If the assessment is missing or inconsistent, Fit Finder reports that it cannot verify a score.",
       "Sanitization reduces HTML injection risk; it is not a guarantee that an answer is factually correct, complete, or free of bias."
     ]
   }

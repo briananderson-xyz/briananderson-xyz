@@ -25,7 +25,7 @@ function focusFirst(node: HTMLElement) {
  * on teardown restores focus to whatever was focused before it opened.
  *
  * This is the same trap the shared Modal component implements inline; extracted
- * so bespoke dialogs (Lightbox, ExternalLinkModal) get identical behavior. The
+ * so bespoke dialogs such as Lightbox get identical behavior. The
  * host element must be focusable (tabindex="-1") for the empty-dialog fallback.
  *
  * Escape is not handled here unless `onEscape` is passed, so dialogs that

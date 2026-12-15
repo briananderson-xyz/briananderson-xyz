@@ -5,18 +5,29 @@ export const ProofVariantSchema = z.enum(["leader", "ops", "builder"]);
 
 const nonEmpty = z.string().trim().min(1);
 
-export const ProofClaimSchema = z.object({
-  id: nonEmpty.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be a stable kebab-case id"),
-  homepageOrder: z.partialRecord(ProofVariantSchema, z.number().int().positive()),
-  text: nonEmpty,
-  caseStudyRoute: nonEmpty.regex(/^\/projects\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/),
-  source: z.object({
-    path: nonEmpty.regex(/^projects\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/),
-    excerpt: nonEmpty
-  }),
-  evidenceState: z.enum(["documented", "externally-corroborated", "self-reported"]),
-  freshness: z.object({ reviewedAt: ContentDateSchema })
-});
+export const ProofClaimSchema = z
+  .object({
+    id: nonEmpty.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "must be a stable kebab-case id"),
+    homepageOrder: z.partialRecord(ProofVariantSchema, z.number().int().positive()),
+    text: nonEmpty,
+    caseStudyRoute: nonEmpty.regex(/^\/projects\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/),
+    source: z.object({
+      path: nonEmpty.regex(/^projects\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/),
+      excerpt: nonEmpty
+    }),
+    evidenceState: z.enum(["documented", "externally-corroborated", "self-reported"]),
+    corroboration: z
+      .object({
+        publisher: nonEmpty,
+        url: z.url({ protocol: /^https$/ })
+      })
+      .optional(),
+    freshness: z.object({ reviewedAt: ContentDateSchema })
+  })
+  .refine(
+    (claim) => (claim.evidenceState === "externally-corroborated") === !!claim.corroboration,
+    "Outside sources are required exactly for externally corroborated claims"
+  );
 
 export const ProofLedgerSchema = z
   .array(ProofClaimSchema)

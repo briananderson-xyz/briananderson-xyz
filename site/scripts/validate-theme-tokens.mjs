@@ -123,9 +123,6 @@ function sourceFiles(directory) {
 // hardcoded red/yellow/green source classes. They are visual/brand identities,
 // not application status semantics.
 const allowedHardcodedClasses = new Map([
-  ["src/lib/components/ExternalLinkModal.svelte:bg-red-500", 1],
-  ["src/lib/components/ExternalLinkModal.svelte:bg-yellow-500", 1],
-  ["src/lib/components/ExternalLinkModal.svelte:bg-green-500", 1],
   ["src/lib/components/Homepage.svelte:bg-red-500", 1],
   ["src/lib/components/Homepage.svelte:bg-yellow-500", 1],
   ["src/lib/components/Homepage.svelte:bg-green-500", 1],

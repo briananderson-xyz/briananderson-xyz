@@ -10,7 +10,6 @@ import {
 	PRIMARY_ORIGIN,
 	corsHeadersFor,
 	corsHeaders,
-	isAllowedCtaLink,
 	validateHistory,
 	MAX_HISTORY,
 	MAX_HISTORY_CONTENT_BYTES,
@@ -125,53 +124,6 @@ describe('origin verification', () => {
 		});
 
 		restore();
-	});
-});
-
-describe('isAllowedCtaLink — AC-11 bypass vectors', () => {
-	const vectors: Array<[string, boolean]> = [
-		['/\\evil.com', false],
-		['/\\/evil.com', false],
-		['/..//evil.com', true],
-		[' javascript:alert(1)', false],
-		['https:/\\evil.com', false],
-		['/contact/', true],
-		['https://x.com', true],
-		['MAILTO:A@B.com', true]
-	];
-
-	for (const [input, expected] of vectors) {
-		test(`isAllowedCtaLink(${JSON.stringify(input)}) === ${expected}`, () => {
-			assert.equal(isAllowedCtaLink(input), expected);
-		});
-	}
-
-	test('rejects the raw open-redirect bypass primitive', () => {
-		// Confirms the underlying browser/URL-normalization trick is real...
-		assert.equal(new URL('/\\evil.com', 'https://briananderson.xyz').href, 'https://evil.com/');
-		// ...and that isAllowedCtaLink is not fooled by it.
-		assert.equal(isAllowedCtaLink('/\\evil.com'), false);
-	});
-
-	test('rejects protocol-relative //', () => {
-		assert.equal(isAllowedCtaLink('//evil.com'), false);
-	});
-
-	test('rejects javascript:/data:/http:/vbscript: schemes', () => {
-		assert.equal(isAllowedCtaLink('javascript:alert(1)'), false);
-		assert.equal(isAllowedCtaLink('data:text/html,x'), false);
-		assert.equal(isAllowedCtaLink('http://x.com'), false);
-		assert.equal(isAllowedCtaLink('vbscript:msgbox(1)'), false);
-	});
-
-	test('rejects non-string / empty input', () => {
-		// @ts-expect-error - intentionally testing runtime guard against bad input
-		assert.equal(isAllowedCtaLink(undefined), false);
-		assert.equal(isAllowedCtaLink(''), false);
-	});
-
-	test('accepts mailto: case-insensitively', () => {
-		assert.equal(isAllowedCtaLink('mailto:a@b.com'), true);
 	});
 });
 

@@ -191,7 +191,7 @@ export const toolDeclarations: { functionDeclarations: FunctionDeclaration[] } =
 		},
 		{
 			name: 'get_project',
-			description: 'Get detailed information about a specific project by its slug. Use this after search_projects to get full details.',
+			description: 'Get detailed information about a specific project by its slug. Returns the published project narrative and metadata.',
 			parameters: {
 				type: Type.OBJECT,
 				properties: {
@@ -283,7 +283,7 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 	parameters: {
 		type: Type.OBJECT,
 		properties: {
-			fitScore: { type: Type.NUMBER, description: '0-100' },
+			fitScore: { type: Type.INTEGER, description: '0-100' },
 			fitLevel: { type: Type.STRING, description: '"good" (80-100), "maybe" (50-79), "not" (0-49)' },
 			confidence: { type: Type.STRING, description: '"high", "medium", or "low"' },
 			matchingSkills: {
@@ -292,7 +292,6 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 					type: Type.OBJECT,
 					properties: {
 						name: { type: Type.STRING },
-						url: { type: Type.STRING },
 						context: { type: Type.STRING }
 					},
 					required: ['name']
@@ -306,7 +305,6 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 						role: { type: Type.STRING },
 						company: { type: Type.STRING },
 						dateRange: { type: Type.STRING },
-						url: { type: Type.STRING },
 						relevance: { type: Type.STRING }
 					},
 					required: ['role', 'company', 'dateRange', 'relevance']
@@ -314,18 +312,10 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 			},
 			gaps: { type: Type.ARRAY, items: { type: Type.STRING } },
 			analysis: { type: Type.STRING, description: '2-3 paragraph narrative' },
-			resumeVariantRecommendation: { type: Type.STRING, description: '"leader", "ops", or "builder"' },
-			cta: {
-				type: Type.OBJECT,
-				properties: {
-					text: { type: Type.STRING },
-					link: { type: Type.STRING }
-				},
-				required: ['text', 'link']
-			}
+			resumeVariantRecommendation: { type: Type.STRING, description: '"leader", "ops", or "builder"' }
 		},
 		required: ['fitScore', 'fitLevel', 'confidence', 'matchingSkills',
-			'matchingExperience', 'gaps', 'analysis', 'resumeVariantRecommendation', 'cta']
+			'matchingExperience', 'gaps', 'analysis', 'resumeVariantRecommendation']
 	}
 };
 

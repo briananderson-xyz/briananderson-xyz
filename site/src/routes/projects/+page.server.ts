@@ -19,7 +19,17 @@ export const load = async () => {
       skills: projectSkills(metadata)
     });
   }
-  projects.sort((a, b) => (a.metadata.date > b.metadata.date ? -1 : 1));
+  const featured = ["station", "discover-trident", "gfs-ordering-platform", "campfit", "kontour"];
+  const rank = (slug: string) => {
+    const index = featured.indexOf(slug);
+    return index === -1 ? featured.length : index;
+  };
+  projects.sort(
+    (a, b) =>
+      rank(a.slug) - rank(b.slug) ||
+      b.metadata.date.localeCompare(a.metadata.date) ||
+      a.slug.localeCompare(b.slug)
+  );
 
   return { projects };
 };

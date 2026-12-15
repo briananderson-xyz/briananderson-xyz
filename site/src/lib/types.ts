@@ -35,6 +35,7 @@ export interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: number;
+  excludeFromHistory?: boolean;
 }
 
 export interface FitAnalysis {

@@ -4,13 +4,13 @@
   import '$lib/components/ui/glowing-green.css';
 
   interface Props {
-    job: ResumeJob;
+    job: Omit<ResumeJob, "highlights">;
     compact?: boolean;
   }
 
   let { job, compact = false }: Props = $props();
 
-  function isCurrentJob(j: ResumeJob): boolean {
+  function isCurrentJob(j: Props["job"]): boolean {
     return !j.end_date;
   }
 </script>

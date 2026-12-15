@@ -31,7 +31,7 @@
 </script>
 
 <SEO
-  title="Now | Brian Anderson"
+  title={`${data.now.title} | Brian Anderson`}
   description={data.now.description}
   canonical={getCanonicalUrl("/now/")}
 />
@@ -39,7 +39,7 @@
 <section class="mx-auto max-w-3xl px-4 py-16">
   <div class="flex items-center gap-2 mb-4 font-mono text-skin-accent">
     <span aria-hidden="true">&gt;</span>
-    <h1 class="text-3xl font-bold tracking-tight">Current focus</h1>
+    <h1 class="text-3xl font-bold tracking-tight">{data.now.title}</h1>
   </div>
   <p class="font-mono text-skin-muted mb-2 border-l-2 border-skin-border pl-4 leading-relaxed">
     {data.now.intro}
@@ -64,12 +64,7 @@
   </div>
 
   <p class="font-mono text-xs text-skin-muted/70 mt-14 pt-6 border-t border-skin-border">
-    Inspired by <a
-      href="https://nownownow.com/about"
-      target="_blank"
-      rel="noreferrer"
-      class="text-skin-accent hover:underline">nownownow.com</a
-    >. My setup lives in
-    <a href="/interests/#setup" class="text-skin-accent hover:underline">interests</a>.
+    <a href="/projects/" class="text-skin-accent hover:underline">Browse projects</a>
+    · <a href="/blog/" class="text-skin-accent hover:underline">Read the blog</a>
   </p>
 </section>

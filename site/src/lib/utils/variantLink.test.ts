@@ -74,3 +74,9 @@ describe('getCanonicalUrl', () => {
 		expect(getCanonicalUrl('/resume/')).toBe('https://briananderson.xyz/resume/');
 	});
 });
+
+it.each(["leader", "unknown", "/invalid"])("uses canonical links for %s", (variant) => {
+  expect(addVariant("/", variant)).toBe("/");
+  expect(addVariant("/resume/", variant)).toBe("/resume/");
+  expect(getRedirectTarget("/", variant)).toBeNull();
+});

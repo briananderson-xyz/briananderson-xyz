@@ -1,7 +1,7 @@
 ---
 title: "Boo: A Scheduler Daemon for AI Agents"
 date: 2026-03-09
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-02-19
 period: "2026 – Present"
 summary: "A Rust scheduler for personal AI tasks, inspired by OpenClaw's heartbeat pattern and adapted to handle laptop sleep, missed runs, and inspectable local history."
@@ -33,10 +33,8 @@ job state, response capture, and missed-run behavior I wanted for a machine that
 - **Heartbeat with missed-run recovery:** the daemon tracks a heartbeat so it can tell the difference between "nothing was scheduled" and "the machine was asleep", then catches up on runs it missed instead of silently dropping them.
 - **A full operator surface:** desktop notifications, run history and statistics over 24h/7d/30d windows, live view of active runs with PID and elapsed time, resume of an interactive session to follow up on a scheduled run, and install/uninstall as an auto-start service.
 
-## What It Demonstrates
+## What happens after sleep
 
-Boo is systems programming in service of agentic workflows: process supervision, signal handling,
-cron and interval math, persistence across reboots, and OS integration for notifications and
-auto-start, all in Rust. I use it for a small set of my own scheduled tasks. It is an experiment in
-making local automation easier to inspect and recover, not a claim of high availability or unattended
-reliability for every workload.
+I use Boo for a handful of tasks on my laptop. After a long sleep, I can see which runs it
+caught up on and read the responses. A task that has to run at exactly 9 a.m. still belongs
+on a machine that will be awake at 9 a.m.

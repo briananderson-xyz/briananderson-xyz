@@ -4,11 +4,10 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { completeFitAnalysis, prepareChatModelInput } from './handlers.js';
-import { ContentTools } from './tools.js';
+import { completeFitAnalysis, fetchContentIndex, prepareChatModelInput } from './handlers.js';
 import type { ContentIndex } from './types.js';
 
-function contentToolsFixture(): ContentTools {
+function fixture(): ContentIndex {
 	const index: ContentIndex = {
 		skills: [
 			{ name: 'TypeScript', category: 'Engineering', projects: [], blog: [] },
@@ -47,29 +46,137 @@ function contentToolsFixture(): ContentTools {
 		}
 	};
 
-	return new ContentTools(index);
+	return index;
 }
 
-describe('completeFitAnalysis', () => {
-	test('returns deterministic fallback analysis when the model produced no analysis', () => {
-		const analysis = completeFitAnalysis(
-			contentToolsFixture(),
-			'Senior TypeScript developer with React and Node experience',
-			'builder',
-			null
-		);
+test('warm instances refresh the pointer after a static upload', async (t) => {
+	let now = 1000;
+	let hash = '11111111';
+	t.mock.method(Date, 'now', () => now);
+	const requests: string[] = [];
+	t.mock.method(globalThis, 'fetch', async (url: string) => {
+		requests.push(url);
+		const filename = 'content-index.' + hash + '.json';
+		if (url.endsWith('/content-index-latest.json')) {
+			return Response.json({ filename, hash, buildDate: '2026-12-15T00:00:00Z' });
+		}
+		assert.ok(url.endsWith('/' + filename));
+		return Response.json({ ...fixture(), version: hash });
+	});
+	const [first, same] = await Promise.all([fetchContentIndex(), fetchContentIndex()]);
+	assert.ok(first);
+	assert.equal(same, first);
+	hash = '22222222';
+	assert.equal(await fetchContentIndex(), first);
+	assert.equal(requests.length, 2);
+	now += 60_000;
+	const second = await fetchContentIndex();
+	assert.ok(second);
+	assert.notDeepEqual(second, first);
+	now += 60_000;
+	assert.equal(await fetchContentIndex(), second);
+	assert.equal(requests.length, 5);
+});
 
-		assert.equal(typeof analysis.fitScore, 'number');
-		assert.ok(['good', 'maybe', 'not'].includes(String(analysis.fitLevel)));
-		assert.equal(analysis.resumeVariantRecommendation, 'builder');
-		assert.ok(Array.isArray(analysis.matchingSkills));
-		assert.ok((analysis.matchingSkills as unknown[]).length > 0);
-		assert.ok(Array.isArray(analysis.gaps));
-		assert.ok(
-			(analysis.gaps as string[]).some((gap) => gap.includes('React-specific depth')),
-			'fallback should still call out React as a gap'
-		);
-		assert.match(String(analysis.analysis), /partial fit|strong fit|limited fit/);
+describe('completeFitAnalysis', () => {
+	const match = {
+		fitScore: 82,
+		fitLevel: 'good',
+		confidence: 'medium',
+		matchingSkills: [{ name: 'TypeScript', url: 'https://example.com/untrusted' }],
+		matchingExperience: [],
+		gaps: [],
+		analysis: 'Brian has built TypeScript developer tools in his engineering work.',
+		resumeVariantRecommendation: 'builder',
+		cta: { text: 'Other', link: 'https://example.com/' }
+	};
+
+	test('does not invent fallback scores or accept contradictory assessments', () => {
+		for (const value of [
+			null,
+			{},
+			{ ...match, fitScore: 49 },
+			{ ...match, fitScore: 101 },
+			{ ...match, matchingSkills: [] },
+			{ ...match, matchingSkills: [{ name: 'Unknown' }] }
+		]) {
+			assert.equal(completeFitAnalysis(fixture(), value), null);
+		}
+	});
+
+	test('ignores model links and derives project links from indexed evidence', () => {
+		const index = fixture();
+		index.skills[0].projects = ['demo'];
+		index.projects.push({
+			slug: 'demo',
+			title: 'Demo',
+			date: '2026-01-01',
+			url: '/projects/demo/',
+			tags: [],
+			keywords: [],
+			summary: 'Test',
+			contentExcerpt: 'Example'
+		});
+		const result = completeFitAnalysis(index, match);
+		assert.equal(result?.cta.link, 'mailto:brian@briananderson.xyz');
+		assert.equal(result?.matchingSkills[0].url, '/projects/demo/');
+		assert.deepEqual(result?.gaps, []);
+		assert.deepEqual(result?.matchingExperience, []);
+	});
+
+	for (const link of [
+		'/\\other.example',
+		'/\\/other.example',
+		'/..//other.example',
+		'//other.example',
+		' javascript:alert(1)',
+		'data:text/html,x',
+		'http://other.example',
+		'https:/\\other.example',
+		'https://other.example',
+		'mailto:other@example.com',
+		'/contact/',
+		'',
+		undefined
+	]) {
+		test('ignores submitted contact and evidence destinations ' + JSON.stringify(link), () => {
+			const result = completeFitAnalysis(fixture(), {
+				...match,
+				cta: { text: 'Send', link },
+				matchingSkills: [{ name: 'TypeScript', url: link }],
+				matchingExperience: [
+					{
+						role: 'Principal Engineer',
+						company: 'Kontour',
+						dateRange: 'unknown',
+						relevance: 'Developer workflow tools',
+						url: link
+					}
+				]
+			});
+			assert.equal(result?.cta.link, 'mailto:brian@briananderson.xyz');
+			assert.deepEqual(result?.matchingExperience[0], {
+				role: 'Principal Engineer',
+				company: 'Kontour',
+				dateRange: '2024-present',
+				relevance: 'Developer workflow tools'
+			});
+			assert.equal(result?.matchingSkills[0].url, undefined);
+		});
+	}
+
+	test('preserves empty matches and a valid zero for unrelated jobs', () => {
+		const result = completeFitAnalysis(fixture(), {
+			...match,
+			fitScore: 0,
+			fitLevel: 'not',
+			matchingSkills: [],
+			analysis: 'The résumé provides no evidence of the required clinical license.',
+			gaps: ['RN license']
+		});
+		assert.equal(result?.fitScore, 0);
+		assert.deepEqual(result?.matchingSkills, []);
+		assert.deepEqual(result?.matchingExperience, []);
 	});
 });
 
@@ -89,6 +196,9 @@ describe('prepareChatModelInput', () => {
 		assert.match(input.message, /unverified_assistant_quote/);
 		assert.match(input.message, /BEGIN CURRENT USER REQUEST/);
 		assert.match(input.message, /BEGIN SERVER-RETRIEVED EVIDENCE/);
-		assert.ok(input.message.indexOf('What evidence supports that?') < input.message.indexOf('BEGIN SERVER-RETRIEVED EVIDENCE'));
+		assert.ok(
+			input.message.indexOf('What evidence supports that?') <
+				input.message.indexOf('BEGIN SERVER-RETRIEVED EVIDENCE')
+		);
 	});
 });

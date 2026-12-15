@@ -1,15 +1,13 @@
 <script lang="ts">
   import Button from "$lib/components/ui/button.svelte";
   import { slide } from "svelte/transition";
-  import type { ProofClaim, Resume } from "$lib/types";
+  import type { HomepageData } from "$lib/server/homepage";
   import ExperienceItem from "$lib/components/ExperienceItem.svelte";
   import { formatJobTitles } from "$lib/utils/formatters";
   import { addVariant } from "$lib/utils/variantLink";
   import { reveal } from "$lib/actions/reveal";
 
-  interface Props {
-    resume: Resume;
-    proofClaims: ProofClaim[];
+  interface Props extends HomepageData {
     variant?: string | null;
     links?: Record<string, string> | null;
   }
@@ -80,7 +78,7 @@
   {@html jsonLdTag}
 </svelte:head>
 
-<section id="about" class="py-12 md:py-20 px-4">
+<section id="about" class="py-4 md:py-12 md:px-4">
   <div class="max-w-4xl mx-auto">
     <article>
       <!-- Terminal Window -->
@@ -100,10 +98,13 @@
         </div>
 
         <!-- Window Content -->
-        <div class="p-6 md:p-8 font-mono text-sm md:text-base leading-relaxed text-terminal-text">
-          <div class="min-h-[300px] flex flex-col md:flex-row gap-8">
+        <div
+          class="p-4 sm:p-6 md:p-8 font-mono text-sm md:text-base leading-relaxed text-terminal-text"
+        >
+          <div class="flex flex-col md:flex-row gap-6">
             <div class="flex-1">
-              <div class="mb-4 text-terminal-green">$ whoami</div>
+              <div class="mb-2 text-terminal-green">$ whoami</div>
+              <p class="mb-1 font-bold text-terminal-text">{resume.name}</p>
               <h1 class="text-2xl md:text-3xl font-bold text-terminal-text mb-4 block">
                 {formattedTitle}
               </h1>
@@ -111,36 +112,30 @@
                 {resume.tagline}
               </p>
 
-              <div class="mb-4 text-terminal-green">$ cat mission.txt</div>
-              <p class="mb-6 border-l-2 border-terminal-border pl-4 italic opacity-80">
-                "{resume.mission}"
-              </p>
-
-              <div class="mb-4 text-terminal-green">$ list-actions</div>
-              <div class="flex flex-wrap gap-4 mt-2">
+              <div class="flex flex-wrap gap-2 mt-2">
                 <Button
                   href={generatedLinks.resume}
                   class="bg-terminal-green text-terminal-black border-terminal-green hover:bg-terminal-green/90 shadow-[0_0_10px_rgba(var(--color-terminal-accent),0.3)]"
-                  >./view_resume.html</Button
+                  >View résumé</Button
                 >
                 <Button
                   href={generatedLinks.projects}
                   variant="outline"
                   class="text-terminal-green border-terminal-green hover:bg-terminal-green hover:text-terminal-black"
-                  >./view_projects.sh</Button
+                  >Projects</Button
                 >
                 <Button
                   href={generatedLinks.blog}
                   variant="outline"
                   class="text-terminal-green border-terminal-green hover:bg-terminal-green hover:text-terminal-black"
-                  >./read_blog.md</Button
+                  >Writing</Button
                 >
               </div>
             </div>
 
             <!-- Headshot -->
             <div class="flex-shrink-0 flex flex-col items-center justify-start pt-2">
-              <div class="relative group w-32 h-32 md:w-48 md:h-48">
+              <div class="relative group w-24 h-24 md:w-44 md:h-44">
                 <!-- Decorative Corners -->
                 <div
                   class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-terminal-green"
@@ -170,12 +165,11 @@
                   ></div>
                 </div>
               </div>
-              <span class="mt-3 text-xs text-skin-muted font-mono">[IMG_ID: B_ANDERSON]</span>
             </div>
           </div>
 
           <div class="mt-8">
-            <div class="mb-4 text-terminal-green">$ cat selected-proof.log</div>
+            <div class="mb-4 text-terminal-green">Selected results</div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-sm">
               {#each proofClaims as proofClaim, i (proofClaim.id)}
                 <div use:reveal={{ delay: i * 80 }} class="h-full">
@@ -220,6 +214,7 @@
             <button
               type="button"
               class="w-full cursor-pointer p-3 font-bold text-skin-muted uppercase text-xs tracking-wider hover:text-skin-accent flex justify-between items-center select-none text-left"
+              aria-expanded={!!openCategories[category]}
               onclick={() => toggleCategory(category)}
             >
               {category}
@@ -296,14 +291,11 @@
         <p class="text-sm font-normal text-skin-muted">Get in touch</p>
       </div>
     </div>
-    <p class="text-skin-base font-mono text-sm">
-      To establish connection, please route traffic to:
-    </p>
     <a
-      href="mailto:brian@briananderson.xyz"
+      href={`mailto:${resume.email}`}
       class="text-skin-accent hover:underline decoration-dashed underline-offset-4 font-mono text-sm"
     >
-      brian@briananderson.xyz
+      {resume.email}
     </a>
   </div>
 </section>

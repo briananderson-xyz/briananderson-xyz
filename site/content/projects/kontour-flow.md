@@ -1,9 +1,9 @@
 ---
-title: "Flow: Evidence-Gated Process Transparency"
+title: "Flow: Resuming a change after the session ends"
 date: 2026-05-24
-updated: 2026-06-28
+updated: 2026-12-15
 period: "2026 – Present"
-summary: "A local-first workflow engine that records required steps, gate expectations, collected evidence, route-backs, and human-accepted exceptions."
+summary: "Flow keeps the plan, check results and next step on disk so another session can pick up a change."
 tags:
   [
     "AgenticAI",
@@ -40,30 +40,21 @@ links:
     type: "case-study"
 ---
 
-## The Problem
+## Picking up a half-finished change
 
-Agentic work can lose its process history between sessions. An agent may skip a required step, call partial verification complete, or forget why work was routed back after its context is compacted. CI can say whether a check passed, but it does not usually preserve the full decision record for why the work was allowed to advance.
+Suppose an agent has finished a search filter and the session ends before it runs the browser
+checks. I’d like the next session to start by opening the page and trying the filter. Asking
+it to read a long conversation and guess where to resume wastes time and leaves room for error.
 
-## What I Built
+Flow records each step under `.kontourai/flow/runs/`. A plan can be accepted while verification
+is still waiting for a result. The command `flow resume` reads those records and prints the next
+action. The person or agent taking over can follow the links back to the original checks.
 
-Flow is the process-transparency layer in [Kontour AI](/projects/kontour/). It records the required path, what evidence each gate expected, what was collected, and which exceptions a human explicitly accepted.
+## What happens when a check fails
 
-- JSON Flow Definitions for steps, typed gate expectations, transitions, and route-back policy.
-- File-backed runs with authoritative state, copied evidence, and both human- and machine-readable reports.
-- Deterministic route-back behavior for implementation defects, plan gaps, and other classified failures, including attempt budgets.
-- Explicit, attributable exceptions rather than silent bypasses.
-- A CLI, TypeScript library, and local console for starting, evaluating, reporting, and resuming runs.
+A workflow can send work back to a specific step, stop for a decision or wait for missing
+evidence. A retry keeps the earlier failure in the run history. That matters when someone
+later asks how many times a fix went back and what finally changed.
 
-## Architecture and Decisions
-
-Every run lives in plain local files under `.kontourai/flow/runs/`, so a new session or CI job can resume from recorded state rather than chat memory. Evidence is attached as an artifact; Flow does not synthesize proof. Evaluating a gate can advance, wait, block, or route work back, and every transition is represented in the regenerated report.
-
-Flow stands alone and does not run the agent or replace CI. When composed with the rest of the suite, [Veritas](/projects/kontour-veritas/) can supply repository-readiness evidence and [Flow Agents](/projects/kontour-flow-agents/) can enforce the same gates inside agent runtimes.
-
-## Status and Outcomes
-
-Flow is published under Apache-2.0 as `@kontourai/flow`. The public package ships the CLI, typed library, local console, schemas, examples, and documentation for evidence, route-back, release readiness, and continuation.
-
-## What It Demonstrates
-
-Flow demonstrates process design for systems that move faster than a person can continuously supervise: persist state, make evidence expectations explicit, route failures deterministically, and record the authority behind exceptions.
+Flow produces both a Markdown report and JSON. [Flow Agents](/projects/kontour-flow-agents/)
+uses that state in coding tools. The repository’s CI still runs its own checks.

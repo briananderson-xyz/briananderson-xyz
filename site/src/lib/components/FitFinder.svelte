@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { browser } from "$app/environment";
+  import { page } from "$app/state";
+  import { addVariant, getVariant } from "$lib/utils/variantLink";
   import type { FitAnalysis } from "$lib/types";
   import { trackAiEvent } from "$lib/utils/analytics";
   import Modal from "./Modal.svelte";
@@ -20,17 +21,12 @@
   let isAnalyzing = $state(false);
   let error = $state<string | null>(null);
 
-  function getCurrentVariant(): "leader" | "ops" | "builder" {
-    if (!browser) return "leader";
-
-    if (window.location.pathname.startsWith("/ops")) return "ops";
-    if (window.location.pathname.startsWith("/builder")) return "builder";
-
-    return "leader";
-  }
-
   async function handleAnalyze() {
-    if (!jobDescription.trim()) return;
+    if (!jobDescription.trim() || isAnalyzing) return;
+    if (new TextEncoder().encode(jobDescription).length > 20480) {
+      error = "Shorten the description to 20 KB or less and try again.";
+      return;
+    }
 
     isAnalyzing = true;
     error = null;
@@ -43,7 +39,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           jobDescription,
-          variant: getCurrentVariant()
+          variant: getVariant(page.url) ?? "leader"
         })
       });
 
@@ -67,6 +63,11 @@
     } finally {
       isAnalyzing = false;
     }
+  }
+
+  // Older API revisions may still send absolute model-generated destinations.
+  function evidencePath(value?: string): string | undefined {
+    return value && /^\/projects\/[a-z0-9-]+\/$/.test(value) ? value : undefined;
   }
 
   function handleClear() {
@@ -163,7 +164,12 @@
         <label for="job-description" class="shrink-0 block text-terminal-green text-sm font-mono">
           📄 Paste Job Description or Project Requirements
         </label>
+        <p class="text-xs text-terminal-text/80" id="fit-privacy">
+          Gemini processes this text. Remove names, contact details and confidential material before
+          sending.
+        </p>
         <textarea
+          aria-describedby="fit-privacy"
           id="job-description"
           bind:value={jobDescription}
           placeholder="Paste the full job description here..."
@@ -243,8 +249,11 @@
             <div class="space-y-2">
               {#each analysis.matchingSkills as skill}
                 <div class="text-sm">
-                  {#if skill.url}
-                    <a href={skill.url} class="font-semibold text-skin-success hover:underline">
+                  {#if evidencePath(skill.url)}
+                    <a
+                      href={evidencePath(skill.url)}
+                      class="font-semibold text-skin-success hover:underline"
+                    >
                       {skill.name} →
                     </a>
                   {:else}
@@ -271,13 +280,6 @@
                   {#if exp.relevance}
                     <div class="text-sm text-terminal-text/80 mt-2">{exp.relevance}</div>
                   {/if}
-                  {#if exp.url}
-                    <div class="mt-2">
-                      <a href={exp.url} class="text-sm text-terminal-green hover:underline">
-                        View project details →
-                      </a>
-                    </div>
-                  {/if}
                 </div>
               {/each}
             </div>
@@ -299,9 +301,7 @@
                 <p class="text-sm">
                   <strong class="text-terminal-green">→ Resume:</strong>
                   <a
-                    href="/{analysis.resumeVariantRecommendation === 'leader'
-                      ? ''
-                      : analysis.resumeVariantRecommendation + '/'}resume/"
+                    href={addVariant("/resume/", analysis.resumeVariantRecommendation)}
                     class="text-terminal-green hover:underline ml-1"
                     onclick={handleResumeClick}
                   >
@@ -333,15 +333,14 @@
           >
             <h3 class="text-xl font-mono text-skin-success mb-2">▸ Strong Match</h3>
             <p class="text-sm text-terminal-text/80 mb-4">
-              Brian's experience aligns well with this opportunity. Let's connect to discuss how he
-              can contribute.
+              Send Brian the role and the project you’d like to discuss.
             </p>
             <a
-              href={analysis.cta.link}
+              href="mailto:brian@briananderson.xyz"
               onclick={handleCTAClick}
               class="inline-block px-6 py-3 bg-skin-success text-skin-success-contrast font-mono font-bold rounded hover:opacity-90 transition-opacity"
             >
-              {analysis.cta.text}
+              Connect with Brian
             </a>
           </div>
         {:else if analysis.fitLevel === "maybe"}
@@ -351,11 +350,10 @@
           >
             <h3 class="text-lg font-mono text-skin-warning mb-2">~ Worth Exploring</h3>
             <p class="text-sm text-terminal-text/70 mb-4">
-              There's potential alignment here. A conversation could clarify if this is the right
-              fit for both parties.
+              Ask Brian about the requirements the résumé leaves open.
             </p>
             <a
-              href={analysis.cta.link}
+              href="mailto:brian@briananderson.xyz"
               onclick={handleCTAClick}
               class="inline-block px-5 py-2 border border-skin-warning text-skin-warning font-mono rounded hover:bg-skin-warning/10 transition-colors"
             >
@@ -365,11 +363,10 @@
         {:else}
           <div class="p-4 bg-skin-error/5 border border-skin-error/30 rounded text-center">
             <p class="text-sm text-terminal-text/60 mb-3">
-              Based on the requirements, this may not be the best match. If you'd still like to
-              connect:
+              For questions about experience missing from the résumé, email Brian.
             </p>
             <a
-              href={analysis.cta.link}
+              href="mailto:brian@briananderson.xyz"
               onclick={handleCTAClick}
               class="text-sm text-skin-error hover:underline"
             >

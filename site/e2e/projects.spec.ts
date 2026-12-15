@@ -187,8 +187,15 @@ test.describe("Project Detail - Links", () => {
     await expect(links).toHaveCount(2);
   });
 
-  test("project without links does not show links section", async ({ page }) => {
+  test("Fairview links to the live center website", async ({ page }) => {
     await page.goto("/projects/fairview-childrens-center/");
+    const link = page.getByRole("link", { name: "Visit Fairview Children’s Center" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://fairviewchildrenscenter.com/");
+  });
+
+  test("project without links does not show links section", async ({ page }) => {
+    await page.goto("/projects/fill-in-my-blank/");
     await page.waitForLoadState("networkidle");
     await expect(page.getByText("./links")).not.toBeVisible();
   });

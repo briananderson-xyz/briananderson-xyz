@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fitsChatLimit } from '$lib/utils/chatRequest';
 
 	interface Props {
 		onSend: (message: string) => void;
@@ -12,6 +13,7 @@
 
 	let inputValue = $state('');
 	let textareaElement: HTMLTextAreaElement;
+	const tooLong = $derived(!fitsChatLimit(inputValue.trim()));
 
 	// Auto-focus when component mounts if autoFocus is true
 	onMount(() => {
@@ -35,7 +37,7 @@
 	}
 
 	function handleSend() {
-		if (inputValue.trim() && !disabled) {
+		if (inputValue.trim() && !disabled && !tooLong) {
 			onSend(inputValue);
 			inputValue = '';
 
@@ -55,6 +57,13 @@
 	}
 </script>
 
+<p id="chat-privacy" class="px-4 pt-3 text-xs text-terminal-text/80">
+  Gemini may process messages and recent chat history. This tab keeps a copy until you clear it.
+  Leave out confidential information.
+</p>
+{#if tooLong}
+  <p role="alert" class="px-4 pt-2 text-sm text-skin-error">Shorten your message to 2 KB or use Fit Finder for job descriptions.</p>
+{/if}
 <div class="flex items-end gap-2 p-4" data-testid="chat-input-container">
 	<textarea
 		bind:this={textareaElement}
@@ -62,7 +71,8 @@
 		onkeydown={handleKeyDown}
 		oninput={handleInput}
 		aria-label="Message to Brian's AI assistant"
-		placeholder="Ask about Brian's experience, skills, or paste a job description..."
+		aria-describedby="chat-privacy"
+		placeholder="Ask about Brian’s experience or projects…"
 		class="flex-1 bg-transparent border border-terminal-green/30 rounded px-3 py-2 text-terminal-text font-mono text-sm resize-none focus:outline-none focus:border-terminal-green placeholder:text-terminal-text/50 disabled:opacity-50 disabled:cursor-not-allowed"
 		style="max-height: 200px; min-height: 56px;"
 		data-testid="chat-input"
@@ -72,7 +82,7 @@
 
 	<button
 		onclick={handleSend}
-		disabled={disabled || !inputValue.trim()}
+		disabled={disabled || tooLong || !inputValue.trim()}
 		class="bg-terminal-green/10 border border-terminal-green rounded p-2 text-terminal-green hover:bg-terminal-green/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
 		style="min-width: 44px; height: 44px;"
 		data-testid="send-button"

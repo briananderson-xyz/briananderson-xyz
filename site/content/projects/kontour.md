@@ -1,9 +1,9 @@
 ---
-title: "Kontour AI: Show the work behind AI"
+title: "Kontour AI"
 date: 2026-04-24
-updated: 2026-07-12
+updated: 2026-12-15
 period: "2026 – Present"
-summary: "The company I started to make AI-assisted work inspectable. A suite of small, open, local-first tools that capture what an agent claimed, what evidence backs it, which gates it passed, and what is still uncertain, so people and systems can decide what to trust before acting on it."
+summary: "I started Kontour AI to build tools for reviewing work done with agents. Station brings code, conversations and checks together. Fieldwork takes on documents."
 tags: ["AgenticAI", "DataProvenance", "DeveloperTooling", "Trust", "Builder", "OpenSource"]
 keywords:
   [
@@ -29,39 +29,52 @@ links:
     type: "github"
 ---
 
-## The Problem
+## Two questions behind Kontour
 
-AI can make any output look finished. An agent writes the code, runs the process, produces the report, and it all reads as done. What it cannot do on its own is tell you what was actually verified, what is resting on a guess, and what quietly went stale an hour ago. The output arrives faster than any human can inspect it, and confidence gets manufactured whether or not the work earned it.
+I started [Kontour AI](https://kontourai.io/) because I wanted better answers to two questions
+I kept asking while working with AI. Which version of the code did the tests run against?
+Where did that value come from?
 
-I kept running into this same wall on every project I built. So I started Kontour AI to fix it as a product instead of solving it over and over by hand.
+The first usually comes up in a pull request. The second can come up while planning summer
+camp. They’ve led to rather different products.
 
-## The Idea
+## Reviewing a code change
 
-Kontour AI makes AI-assisted work inspectable. The tagline is the whole thesis: **show the work behind AI.** Not certainty theater, evidence-backed confidence.
+[Station](/projects/station/) is the place to start. Open a repository, give a coding agent a
+task and come back to the diff. You can answer a question from a paired phone while the work
+stays on your computer. Reviewers can see which checks ran and which commits a review covered.
 
-The core move is to capture, in plain local files, four things about any piece of work: what was **claimed**, what **evidence** supports it, which **gates** it passed, and what is still **uncertain** (stale, disputed, or missing). Once that trust state exists as portable data, a person, another agent, or a downstream system can decide what deserves trust before acting on it, instead of after something breaks.
+The [Drops plugin](https://github.com/kontourai/drops) shows how to add a pane, an agent,
+scheduled work and a tool server through Station’s public SDK. It’s a useful starting point
+for someone who wants to extend the app.
 
-Everything is built on one shared trust format, so the pieces interoperate through data rather than lock-in. It is local-first and file-backed, with open schemas and MCP servers so agents can read and write the same trust state a human sees.
+## Reviewing a document
 
-## What I'm Building
+The [Fieldwork example](https://github.com/kontourai/fieldwork/tree/main/examples/vendor-obligations)
+ships with a deliberately messy renewal brief. Its fee schedule says April 1. The signature page
+says May 15. An extractor can copy a date perfectly and still leave the important question open.
 
-Kontour is a suite of small, standalone, mostly open-source tools under the `@kontourai/*` npm scope. Each does one job, and they compose:
+[Fieldwork](https://github.com/kontourai/fieldwork) puts each proposal beside the relevant
+passage. A reviewer can resolve the conflict or leave it open. When an amendment arrives, the
+next round highlights changes and keeps the earlier review intact. You can try that example
+offline without a model account.
 
-- **[Surface](/projects/kontour-surface/)** is the foundation: a portable trust-state format and kernel that turns claims, evidence, and policies into a derived status (verified, stale, disputed, missing). It is the shared transparency layer any product can build on.
-- **[Survey](/projects/kontour-survey/)** is the producer side of provenance. It carries evidence from raw source through extraction, candidate, and review into a claim, and ships a review workbench for the human-in-the-loop step. It deliberately does not decide truth. It preserves the chain so something downstream can.
-- **[Flow](/projects/kontour-flow/)** makes a process transparent: the required path, what evidence each gate expected, what was collected, and which exceptions a human accepted. Proof, not promises.
-- **[Veritas](/projects/kontour-veritas/)** brings the same idea to code, turning a repo's standards into an executable merge-readiness report so teams can earn autonomy for AI-authored changes.
-- **[Flow Agents](/projects/kontour-flow-agents/)** distributes that discipline into the tools where agents actually run, installing a consistent build-and-verify workflow and policy guardrails.
-- **[Console](/projects/kontour-console/)** is the local-first operating plane that reads across all of it: claim status, process state, proof, and next actions in one place.
+## Where the pieces meet
 
-Underneath the headline products sit a few foundational libraries: an extraction proposer that enforces verbatim provenance on everything it pulls, a freshness scheduler that re-checks trust when it goes stale, and a shared design-system layer for the console UIs.
+I use [CampFit](/projects/campfit/) to compare Denver summer camps. A date on a camp page could
+mean registration opens, a session starts or a deposit is due. I need the original sentence.
+My [tax workspace](/projects/tax-workspace/) has a similar problem with numbers on forms.
 
-## Why It Matters
+[Directory](https://github.com/kontourai/directory) grew out of the scheduling side of this
+problem. It can find dates that work for everyone in a group. CampFit still has to decide
+whether a particular child qualifies for a session and whether the pickup time works.
 
-This is the platform version of a conviction that shows up in everything else I build. [CampFit](/projects/campfit/) uses the same trust machinery to decide which crawled camp data is safe to show a parent. My [tax workspace](/blog/taxes-verify-every-number/) uses it to refuse to trust a number until it is verified. Those projects are not just adjacent to Kontour, they run on it, consuming `@kontourai/survey` and `@kontourai/surface` directly.
+The other tools cover different parts of the review process.
 
-I wrote more about one concrete example in [what CampFit taught me about reviewing AI facts](/blog/make-agents-prove-their-facts/). Kontour applies related review and provenance ideas to infrastructure.
+- **Which source supports this field?** [Survey](/projects/kontour-survey/) records the alternatives and the reviewer’s decision. [Surface](/projects/kontour-surface/) checks whether that support still holds.
+- **What should run before a merge?** [Veritas](/projects/kontour-veritas/) finds the repository rules that apply to the change.
+- **Where did the work stop?** [Flow](/projects/kontour-flow/) records progress and [Flow Agents](/projects/kontour-flow-agents/) brings the process into coding assistants.
+- **What needs my attention?** [Console](/projects/kontour-console/) brings reports from several tools into one view.
 
-## Status
-
-Kontour AI is early, and I am building it in public. The core packages are published and open source under Apache-2.0 on npm, the site is live, and I am having design-partner conversations rather than chasing a splashy launch. It is early infrastructure for a problem that is only going to get bigger as more of the work around us is done by agents nobody had time to check.
+The [public repositories](https://github.com/kontourai) include the implementation, examples
+and instructions for running each tool on its own.

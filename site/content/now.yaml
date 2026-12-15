@@ -1,12 +1,17 @@
-title: "Now"
-description: "A future home for a personally reviewed snapshot of what I'm focused on."
-updated: "2026-07-12"
-intro: >
-  I have not written the current snapshot yet. I am keeping this page as a
-  place for a candid, dated update once I have reviewed what belongs here.
+title: "Recent work"
+description: "A selection of projects and writing from 2026."
+updated: "2026-12-15"
+intro: "These are highlights from 2026. For the full list, browse my projects and writing."
 focus:
-  - heading: "Why this page is intentionally brief"
+  - heading: "Reviewing code in Station"
     body: >
-      A now page should come from me, not be inferred from repository activity.
-      Until I provide a current brain dump, older projects and one-time events
-      should not be presented as where I spend most of my time.
+      At Kontour AI we released Station Nightly for testing. A task keeps the coding
+      agent’s conversation, the patch and the results of checks together.
+  - heading: "Comparing summer camps"
+    body: >
+      I turned my spreadsheet of Denver summer camps into CampFit. I built a review step
+      so someone can check extracted dates and prices against the original listing.
+  - heading: "Scheduling jobs on a laptop"
+    body: >
+      I wrote Boo in Rust to handle a problem I kept running into with scheduled tasks.
+      My laptop sleeps through them. Boo records missed runs and catches up when it wakes.

@@ -185,11 +185,9 @@ for (const staleOverride of ["protobufjs", "dompurify", "devalue", "svelte", "br
 }
 
 const expectedFunctionOverrides = {
-  protobufjs: "7.6.3",
-  ws: "8.21.0",
-  minimatch: "9.0.9",
-  "brace-expansion": "2.0.3",
-  qs: "6.15.3",
+  protobufjs: "7.6.6",
+  ws: "8.23.2",
+  qs: "6.17.2",
   "express>path-to-regexp": "0.1.13"
 };
 for (const [dependency, version] of Object.entries(expectedFunctionOverrides)) {
@@ -201,14 +199,14 @@ for (const [dependency, version] of Object.entries(expectedFunctionOverrides)) {
 }
 
 const functionsLock = locks.get("functions");
-if (String(functionsLock?.overrides?.protobufjs ?? "") !== "7.6.3") {
-  failures.push("functions/pnpm-lock.yaml: protobufjs override must resolve to patched 7.6.3");
+if (String(functionsLock?.overrides?.protobufjs ?? "") !== "7.6.6") {
+  failures.push("functions/pnpm-lock.yaml: protobufjs override must resolve to patched 7.6.6");
 }
 
 const expressRuntime = String(functionsManifest.dependencies?.express ?? "");
 const expressTypes = String(functionsManifest.devDependencies?.["@types/express"] ?? "");
-if (!/^\^?4\.22\.2$/.test(expressRuntime)) {
-  failures.push(`functions/package.json: Express runtime must remain 4.22.2, found ${expressRuntime}`);
+if (!/^\^?4\.22\.3$/.test(expressRuntime)) {
+  failures.push(`functions/package.json: Express runtime must remain 4.22.3, found ${expressRuntime}`);
 }
 if (!/^\^?4\.17\./.test(expressTypes)) {
   failures.push(`functions/package.json: @types/express must target 4.17.x, found ${expressTypes}`);
@@ -225,8 +223,8 @@ for (const packageName of Object.keys(functionsLock?.packages ?? {})) {
 const genaiSnapshot = Object.entries(functionsLock?.snapshots ?? {}).find(([key]) =>
   key.startsWith("@google/genai@1.52.0(")
 )?.[1];
-if (String(genaiSnapshot?.dependencies?.protobufjs ?? "") !== "7.6.3") {
-  failures.push("functions/pnpm-lock.yaml: @google/genai 1.52.0 must consume protobufjs 7.6.3");
+if (String(genaiSnapshot?.dependencies?.protobufjs ?? "") !== "7.6.6") {
+  failures.push("functions/pnpm-lock.yaml: @google/genai 1.52.0 must consume protobufjs 7.6.6");
 }
 
 if (failures.length > 0) {
