@@ -275,7 +275,7 @@ export const toolDeclarations: { functionDeclarations: FunctionDeclaration[] } =
 
 /**
  * Tool declaration for structured fit analysis submission.
- * The model calls this as its final action; the SDK enforces the parameter schema.
+ * The model calls this as its final action. The handler revalidates the result.
  */
 export const submitAnalysisDeclaration: FunctionDeclaration = {
 	name: 'submit_analysis',
@@ -283,9 +283,13 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 	parameters: {
 		type: Type.OBJECT,
 		properties: {
-			fitScore: { type: Type.INTEGER, description: '0-100' },
-			fitLevel: { type: Type.STRING, description: '"good" (80-100), "maybe" (50-79), "not" (0-49)' },
-			confidence: { type: Type.STRING, description: '"high", "medium", or "low"' },
+			fitScore: { type: Type.INTEGER, minimum: 0, maximum: 100 },
+			fitLevel: {
+				type: Type.STRING,
+				enum: ['good', 'maybe', 'not'],
+				description: 'good (80-100), maybe (50-79), not (0-49)'
+			},
+			confidence: { type: Type.STRING, enum: ['high', 'medium', 'low'] },
 			matchingSkills: {
 				type: Type.ARRAY,
 				items: {
@@ -312,7 +316,7 @@ export const submitAnalysisDeclaration: FunctionDeclaration = {
 			},
 			gaps: { type: Type.ARRAY, items: { type: Type.STRING } },
 			analysis: { type: Type.STRING, description: '2-3 paragraph narrative' },
-			resumeVariantRecommendation: { type: Type.STRING, description: '"leader", "ops", or "builder"' }
+			resumeVariantRecommendation: { type: Type.STRING, enum: ['leader', 'ops', 'builder'] }
 		},
 		required: ['fitScore', 'fitLevel', 'confidence', 'matchingSkills',
 			'matchingExperience', 'gaps', 'analysis', 'resumeVariantRecommendation']

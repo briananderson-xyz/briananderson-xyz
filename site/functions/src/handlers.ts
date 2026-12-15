@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { logAiFailure, sendAiFailure } from './aiFailure.js';
-import { GoogleGenAI, Type } from '@google/genai';
+import { FunctionCallingConfigMode, GoogleGenAI, Type } from '@google/genai';
 import { getSystemPrompt } from './systemPrompt.js';
 import { checkGuardrails, getRefusalMessage } from './guardrails.js';
 import {
@@ -746,16 +746,21 @@ FIT LEVELS:
 - "maybe" (50-79): Partial alignment, transferable skills present
 - "not" (0-49): Significant gaps in critical requirements`;
 
-		// Start conversation with tools
-		const chat = ai.chats.create({
-			model: GEMINI_MODEL,
-			config: {
-				systemInstruction: instructions,
-				tools: [fitFinderTools],
-				maxOutputTokens: 2000
-			}
+		// Require a portfolio lookup before offering the submission tool. Gemini
+		// otherwise may answer in prose, which cannot be verified as an assessment.
+		const config = {
+			systemInstruction: instructions,
+			tools: [fitFinderTools],
+			toolConfig: {
+				functionCallingConfig: { mode: FunctionCallingConfigMode.ANY }
+			},
+			maxOutputTokens: 2000
+		};
+		const chat = ai.chats.create({ model: GEMINI_MODEL, config });
+		let result = await chat.sendMessage({
+			message: JSON.stringify({ jobDescription }),
+			config: { ...config, tools: [toolDeclarations] }
 		});
-		let result = await chat.sendMessage({ message: JSON.stringify({ jobDescription }) });
 
 		// Handle function calls in a loop, intercept submit_analysis
 		let candidate: unknown;
@@ -808,6 +813,13 @@ FIT LEVELS:
 
 		const analysis = completeFitAnalysis(contentIndex, candidate);
 		if (!analysis) {
+			// Keep request data and model-generated values out of Cloud Run logs.
+			const reason = candidate === undefined
+				? 'missing submission'
+				: !fitSchema.safeParse(candidate).success
+					? 'invalid submission schema'
+					: 'inconsistent score or missing evidence';
+			console.warn('Fit Finder rejected assessment:', reason);
 			res.status(503).json({
 				code: 'analysis_unavailable',
 				error: "I couldn't verify a fit assessment. Try again or compare the role with the résumé."

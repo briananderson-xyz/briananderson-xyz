@@ -41,7 +41,8 @@ Skills have canonical IDs in the resume YAML. Content declares those IDs in `ski
 exact configured alias. Evidence joins never use substring inference. In particular, a short skill
 name contained inside another phrase must not create a relationship.
 
-Fit Finder checks structured output against the index and derives project links from known
+Fit Finder requires a portfolio lookup before it offers the model the `submit_analysis` tool.
+It checks the structured submission against the index and derives project links from known
 skill evidence. An unsupported positive assessment or an inconsistent score returns a retryable
 503. The contact address is fixed. Chat allows limited formatting and portfolio links without
 remote images. The configured model still requires behavioral evaluation on the deployed service.
