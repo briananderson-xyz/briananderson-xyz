@@ -1,10 +1,10 @@
 ---
 title: "CampFit: Denver Kids Camp Discovery"
 date: 2026-03-01
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-03-08
 period: "2026 – Present"
-summary: "A discovery platform that helps Denver parents find and compare kids' camps, built on an AI-driven crawl and extraction pipeline with a human-review layer that decides which data is trustworthy enough to show."
+summary: "A Denver summer camp directory where parents can compare dates, prices and age ranges. Each field goes through human review."
 tags: ["FullStack", "AgenticAI", "DataProvenance", "Builder", "SideProject"]
 keywords:
   [
@@ -14,10 +14,11 @@ keywords:
     "data-extraction",
     "nextjs",
     "supabase",
-    "prisma",
+    "postgresql",
     "data-provenance",
     "trust-review"
   ]
+skills: ["typescript", "react", "postgresql"]
 outcome: "Product discovery"
 projectType: "Web product"
 showTableOfContents: true
@@ -30,26 +31,25 @@ links:
     type: "github"
 ---
 
-## The Problem
+## The spreadsheet
 
-Every Denver parent planning a summer ends up with the same thing: a sprawling spreadsheet of kids' camps, half of it stale, none of it comparable. Registration windows open and close before you have finished reading. I had that spreadsheet too, and I wanted to turn it into something other parents could actually use. The hard part was never the UI. It was trusting the data.
+I started with a spreadsheet of Denver summer camps. Each camp listed dates, ages and prices
+differently. Some posted a PDF. Others put the only useful dates inside a registration portal.
+I wanted to compare sessions without reopening every tab each time the schedule changed.
 
-## What I Built
+## How a date gets published
 
-CampFit is a Next.js, Prisma, and Supabase progressive web app where parents can discover, compare, save, and get notified about kids' camps. The part I care about is underneath it.
+CampFit reads camp websites, PDFs and registration portals. Traverse proposes a date
+and keeps the passage it came from. A reviewer checks each proposed value against its source before it appears in the directory.
 
-- **AI-driven crawl and extraction:** camp information lives in hundreds of inconsistent websites, PDFs, and registration portals. I built an agentic pipeline that crawls those sources and extracts structured fields (sessions, ages, pricing, locations, registration dates) into a normalized model, instead of me maintaining a spreadsheet by hand.
-- **A trust and review pipeline (the point of the whole thing):** nothing a crawler finds is shown to a parent until it earns it. Data flows through crawl, then extraction, then a proposed field claim, then human review, then an approved value with a public trust signal explaining why it should be believed. The review workbench is where AI-gathered data has to prove itself before another parent relies on it.
-- **Domain-driven core:** the codebase is organized around bounded contexts (Camp Discovery, Data Stewardship, and Trust and Review Provenance) with a documented ubiquitous language, so the model stays honest as it grows.
-- **A reusable provenance layer:** the review pattern is not camp-specific. It runs on a general provenance layer, which is proof that one trust-and-review approach generalizes across very different kinds of data.
-- **Real delivery discipline:** Playwright production smoke tests in CI, architecture decision records, and a freemium model (premium alerts, unlimited saves, calendar export) sketched out on Stripe.
+That distinction matters when a page lists both the day registration opens and the day camp
+starts. Both are real dates. Showing the wrong one could cost a family a spot.
 
-## Why It Matters
+## What parents can do
 
-CampFit is the human-scale counterweight to my infrastructure work, a real product for real parents in my own city, but it is built on the same conviction I bring to enterprise AI: you do not trust agents, you build systems that make them prove their facts. The fun story is that AI helped assemble a working app in a weekend. The story I actually care about is the crawl-extract-review pipeline that decides which of that AI-gathered data is trustworthy enough to put in front of another parent.
+Parents can compare camps, save options and get alerts. The app uses Next.js, React and
+TypeScript, with PostgreSQL for storage and Supabase Auth for sign-in.
 
-## Takeaways
-
-- A directory is only as good as the trust behind each fact in it, so the review layer is the product, not a nice-to-have.
-- The same provenance pattern that vets crawled camp data also vets very different sources, so the approach is domain-agnostic.
-- Building for your own community keeps the feedback loop honest.
+I use [Survey](/projects/kontour-survey/) to revisit a value when the source changes.
+I wrote about [how I review dates and handle missing information](/blog/make-agents-prove-their-facts/)
+and the parts that grew into [Kontour AI](/projects/kontour/).

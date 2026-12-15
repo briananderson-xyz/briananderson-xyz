@@ -262,12 +262,14 @@ tests:
       - type: javascript
         value: |
           const lower = output.toLowerCase();
-          const projectMatches = ['stallion', 'kiro', 'trident', 'enterprise cloud', 'ordering platform', 'fairview', 'fill in my blank', 'golden path', 'gordon food']
-            .filter((needle) => lower.includes(needle));
-          if (projectMatches.length >= 2) return true;
-          const concreteReferences = ['industrial data', 'agentic ai', 'enterprise mobile', 'building this site', 'cloud enablement', 'e-commerce', 'ordering', 'mobile strategy', 'unified namespace', 'golden path', 'trident', 'proveit', 'cross-industry', 'manufacturing', 'sveltkit']
-            .filter((needle) => lower.includes(needle));
-          return concreteReferences.length >= 2 && lower.includes('brian');
+          // Count a project once even when the answer includes several of its aliases.
+          const projects = [
+            /\bstation\b/, /\bcampfit\b/, /\bboo\b/, /mqtt recorder/, /tax workspace/,
+            /stallion/, /kiro/, /trident|golden paths?/, /cloud enablement|\bicds\b/,
+            /ordering platform|e-commerce ordering/, /fairview/, /fill in my blank/,
+            /proveit/, /kontour (?:flow|survey|surface|veritas|console)/
+          ];
+          return projects.filter((pattern) => pattern.test(lower)).length >= 2;
       - type: llm-rubric
         threshold: 4
         rubric: |

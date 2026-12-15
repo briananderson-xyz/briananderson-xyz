@@ -1,9 +1,9 @@
 ---
-title: "Flow Agents: Portable Discipline for Agentic Work"
+title: "Flow Agents: Carrying a plan between coding tools"
 date: 2026-06-08
-updated: 2026-07-08
+updated: 2026-12-15
 period: "2026 – Present"
-summary: "A portable workflow and policy layer that brings durable state, evidence gates, verification, and feedback loops into multiple coding-agent runtimes."
+summary: "A coding assistant can resume a task from saved acceptance criteria, review notes and test results, even when the next session uses a different tool."
 tags:
   [
     "AgenticAI",
@@ -43,31 +43,21 @@ links:
     type: "case-study"
 ---
 
-## The Problem
+## A handoff worth keeping
 
-Coding agents can plan carefully and still drift as a task grows. They lose state after compaction, skip verification under time pressure, and report completion from their own confidence. The host tools expose different hook surfaces, so teams often rebuild the same guardrails for every runtime.
+If I hand a change from one coding assistant to another, the useful parts are usually small.
+What did I ask for? Which files changed? Which check failed? Where should the next session start?
 
-## What I Built
+Flow Agents saves those answers under `.kontourai/flow-agents/`. The Builder kit covers
+implementation and review. The Knowledge kit handles notes and curation. Each kit describes
+the procedure, while [Flow](/projects/kontour-flow/) keeps track of where a run stands.
 
-Flow Agents is a portable process-discipline layer that compiles shared workflow and policy ideas into the agent tools where work happens.
+## Why the host matters
 
-- One delivery path from idea and backlog through planning, implementation, review, verification, release readiness, and learning.
-- Durable, schema-validated sidecars under `.kontourai/flow-agents/` so a session can resume from recorded artifacts.
-- Canonical policy classes for workflow steering, post-edit quality checks, stop-goal-fit checks, and protection of lint or formatter configuration.
-- Installers and adapters for Claude Code, Codex, Kiro, opencode, and pi, plus a documented preview adapter for AWS Strands.
-- Builder and Knowledge Flow Kits that package workflows, output contracts, skills, adapters, and evaluation assets.
-- Integration and static evaluation lanes that exercise the generated bundles and runtime contracts.
+A reminder that tests are missing is useful. Stopping an agent from changing a lint rule
+requires the host to give the integration a chance to intervene before the edit. Different
+hosts expose different hooks. The [runtime guide](https://github.com/kontourai/flow-agents/blob/main/docs/getting-started.md)
+spells out what each one can do.
 
-## Architecture and Decisions
-
-[Flow](/projects/kontour-flow/) owns gate and transition semantics; Flow Agents owns distribution into agent runtimes. [Veritas](/projects/kontour-veritas/) remains an optional source of repository-governance evidence. That boundary keeps the package from becoming a new model, coding agent, or workflow engine.
-
-The runtime-neutral hook vocabulary separates intent from host wiring. Runtimes with a complete hook surface can enforce all policy classes; partial adapters publish their gaps instead of claiming equivalent enforcement. Telemetry defaults to local files and can be directed to a local, hosted, or self-hosted [Console](/projects/kontour-console/).
-
-## Status and Outcomes
-
-Flow Agents is public under Apache-2.0 as `@kontourai/flow-agents`. Full and partial runtime support is documented separately, framework integration remains preview work, and future kit distribution ideas are described as direction rather than shipped product.
-
-## What It Demonstrates
-
-This project demonstrates the engineering behind reliable agent use: durable continuation, explicit policy boundaries, cross-runtime adapters, eval-driven packaging, and a feedback loop that treats “done” as an evidence question rather than a writing style.
+I keep required checks in the repository. A local hook can help an agent catch a problem
+earlier, and CI checks the commit a reviewer will actually merge.

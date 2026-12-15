@@ -12,7 +12,7 @@ Browser or MCP client
   -> Cloudflare Worker (shared edge policy)
   -> Cloud Run Express API (origin verification and per-instance defense)
   -> content tools (versioned static index)
-  -> Gemini 2.5 Flash
+  -> Gemini 3.5 Flash-Lite
 ```
 
 The SvelteKit application is statically prerendered. Routes under `site/src/routes/api/` proxy to the
@@ -26,7 +26,7 @@ behavior require external evidence.
 
 ## Retrieval and model use
 
-The configured model is `gemini-2.5-flash` in `site/functions/src/handlers.ts`. Both user-facing
+The configured model is `gemini-3.5-flash-lite` in `site/functions/src/handlers.ts`. Both user-facing
 features use Gemini function calling against the content index rather than attaching all portfolio
 content to every request.
 
@@ -40,6 +40,11 @@ The content tools can:
 Skills have canonical IDs in the resume YAML. Content declares those IDs in `skills`, or uses an
 exact configured alias. Evidence joins never use substring inference. In particular, a short skill
 name contained inside another phrase must not create a relationship.
+
+Fit Finder checks structured output against the index and derives project links from known
+skill evidence. An unsupported positive assessment or an inconsistent score returns a retryable
+503. The contact address is fixed. Chat allows limited formatting and portfolio links without
+remote images. The configured model still requires behavioral evaluation on the deployed service.
 
 The browser stores prior Chat turns in `sessionStorage`. The outgoing request contains the newest
 prompt once in `message`; `history` contains only earlier valid turns. Since that history is supplied
@@ -59,6 +64,11 @@ identical inputs produce the same hash and files.
 | `content-index.<hash>.json` | Immutable versioned payload             |
 | `content-index-latest.json` | Short-lived pointer to the current hash |
 | `content-index.json`        | Compatibility fallback                  |
+
+Warm API instances recheck the pointer after 60 seconds. Deployments upload immutable files
+before the pointer and HTML. The final sync retains previous hashed assets and indexes so older
+pages and cached pointers keep working. Retired generations require separate cleanup after
+their cache windows expire.
 
 Quantified claims are separate from search evidence. `site/content/proof-ledger.yaml` maps stable
 claim IDs to the case-study route, exact supporting excerpt, evidence state, and review date. The
@@ -81,7 +91,11 @@ provider-side recording settings must be reviewed in PostHog.
 Endpoint smoke tests and AI evaluations answer different questions. API tests prove routing,
 validation, guardrails, and tool compatibility. Evaluations assess grounded behavior.
 
-The public `/ai-evals/` route reads `site/content/ai-eval-history.json`. Publication is opt-in and the
+The service smoke check verifies a structured `503 ai_disabled` when a service has
+`AI_ENABLED=false`. Only a verified shutdown skips that service’s later dev API and
+behavior checks. The other service continues through its own checks.
+
+The public `/trace-one-answer/` route reads `site/content/ai-eval-history.json`. Publication is opt-in and the
 schema accepts only:
 
 - a run ID, date, commit, and environment;
@@ -99,7 +113,9 @@ from external contracts and runtime assumptions.
 
 `site/security-policy.json` is the canonical header policy. `site/src/hooks.server.ts` consumes it for
 development/preview and dynamic responses. `site/scripts/validate-security-policy.mjs` generates and
-checks `site/security/cloudflare-activation-policy.json` for the live edge.
+checks `site/security/cloudflare-activation-policy.json` for the live edge. After upload, both
+workflows run `site/scripts/check-live-headers.mjs` against the deployed origin. Mismatches
+produce warnings. The check has no credentials and cannot change the edge policy.
 
 The required HTTP response headers are:
 

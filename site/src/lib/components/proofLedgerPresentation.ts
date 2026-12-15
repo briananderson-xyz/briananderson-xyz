@@ -9,7 +9,7 @@ export const evidenceStatePresentation = {
   "externally-corroborated": {
     label: "Externally corroborated",
     explanation:
-      "The ledger records outside corroboration. Follow the destination and its references to evaluate the underlying evidence."
+      "The linked publisher reports the team outcome. Brian describes his own role in the project write-up."
   },
   "self-reported": {
     label: "Self-reported",

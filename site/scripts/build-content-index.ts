@@ -132,8 +132,8 @@ function parseResumeYaml(filename: string): Resume | null {
   return ResumeSchema.parse(yaml.load(content));
 }
 
-function extractContentExcerpt(content: string, maxLength = 500): string {
-  // Strip markdown syntax, take first N chars
+function projectText(content: string): string {
+  // Retain outcomes and attribution at the end of the case study.
   const plain = content
     .replace(/^---[\s\S]*?---/, "") // frontmatter
     .replace(/#{1,6}\s+/g, "") // headings
@@ -146,7 +146,7 @@ function extractContentExcerpt(content: string, maxLength = 500): string {
     .replace(/\n{2,}/g, "\n") // multiple newlines
     .trim();
 
-  return plain.length > maxLength ? plain.slice(0, maxLength) + "..." : plain;
+  return plain;
 }
 
 // --- Builders ---
@@ -165,7 +165,7 @@ function buildProjectEntries(): ProjectEntry[] {
       date: frontmatter.updated || frontmatter.date,
       projectDate: frontmatter.projectDate,
       eventPeriod: frontmatter.eventPeriod,
-      contentExcerpt: extractContentExcerpt(content)
+      contentExcerpt: projectText(content)
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }

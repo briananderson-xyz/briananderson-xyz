@@ -1,14 +1,19 @@
 ---
 title: "Fairview Children's Center"
 date: 2026-02-04
+updated: 2026-12-15
 period: "2026"
-summary: "Complete WordPress overhaul for a children's center, transforming their digital presence to better reach prospective parents."
+summary: "I built a WordPress theme for a preschool in Apex, North Carolina. Parents can find programs and enrollment details on a phone, and staff can publish updates themselves."
 tags: ["WordPress", "CustomTheme", "PHP", "JavaScript", "Modernization", "Consulting", "Builder"]
 keywords: ["fairview", "childcare", "website-redesign", "ux"]
 outcome: "Digital modernization"
 projectType: "Client website"
 featuredImage: "/projects/fairview/desktop_home_dark.png"
 featuredImageAlt: "Fairview Children's Center - Desktop Home Dark Theme"
+links:
+  - label: "Visit Fairview Children’s Center"
+    url: "https://fairviewchildrenscenter.com/"
+    type: "live"
 visualArchive:
   images:
     - path: "/projects/fairview/desktop_home_dark.png"
@@ -27,52 +32,30 @@ visualArchive:
       alt: "Theme Options UI"
 ---
 
-## The Project
+## From a few edits to a new theme
 
-Melissa reached out because she needed help making a few updates to her website. I teamed up with my sister Jennifer, a UX researcher whose child attends the center, to put together a proposal after showing Melissa some of the missed opportunities her site had in reaching prospective parents.
+Melissa asked for help updating the center’s website. My sister Jennifer, a UX researcher,
+and I looked at it from a parent’s point of view. What ages does the center serve? What time
+does it close? How do I enroll? The answers were there, but on a phone it took a lot of
+scrolling to find them.
 
-## The Challenge
+We proposed a new layout. I built the custom WordPress theme in January and February 2026.
+The [new site is live](https://fairviewchildrenscenter.com/).
 
-The existing site had the basics: information about programs, contact details, hours. But it wasn't working hard enough. The design was dated, navigation was confusing on mobile, and the content was structured as walls of text rather than clear calls to action. For a children's center competing for enrollment, the website is often a parent's first impression. It needed to feel as welcoming and organized as the center itself.
+## Two people had to use it
 
-I've always been interested in working on a WordPress theme but hadn't spent much time in that ecosystem before. Given my history with front-end development, I embraced the challenge. I love learning new tech.
+For parents, I put programs and enrollment in the navigation and kept hours, directions
+and a phone number together in the footer. The site remembers a visitor’s choice of light
+or dark mode. The gallery below shows both on desktop and mobile.
 
-### Timeline
+For Melissa, I added a way to publish news by category, a page to introduce the staff
+and a place for frequently asked questions. She can change the answers in WordPress.
 
-**January 2026 - February 2026**
+## A place to practice
 
-## What I Built
+The hosting plan already included a staging site. I switched it on, upgraded PHP, removed
+unused accounts and retired plugins that made upgrades harder.
 
-The overhaul went beyond the updates Melissa originally asked for. Once we identified the opportunities, the scope expanded to a full rebuild with the goal of making the site something she could manage confidently on her own.
-
-### Technical Specs
-
-- **Platform:** WordPress
-- **Theme:** Brand new custom theme, page hierarchy, and menus (including mobile)
-- **Design:** Strategic UI overhaul focusing on clear Call to Actions rather than "walls of text"
-- **Responsive:** Fully responsive across all device sizes with a mobile-first approach
-- **Dark Mode:** Complete light and dark mode support with user preference persistence
-- **Tooling:** Leveraged Gemini 3 for the redesign process
-
-### New Functionality
-
-- **FAQ & News:** Added a dedicated FAQ page and a News section where Melissa can create and categorize posts herself.
-- **Meet Our Team:** A new page featuring staff pictures to help parents get to know the center.
-- **Custom Navigation:** A complete restructure of the menus to make the site easier to navigate on any device.
-
-## Under the Hood
-
-I also handled a lot of the technical debt that had piled up over the years:
-
-- **Infrastructure:** Upgraded the site to the latest PHP version.
-- **Security:** Cleaned up security gaps by removing many old, unused user accounts.
-- **Optimization:** Sunsetted problematic plugins to reduce the overhead for future upgrades.
-- **Staging Workflow:** I enabled a staging site (which she was already paying for but not using). This allowed us to showcase the work in progress and, more importantly, gave Melissa a safe place to try out updates without being scared of breaking the live production environment.
-
-## Knowledge Handoff
-
-I didn't want to just finish the site and leave Melissa hanging. I took the time to record knowledge handoffs so she knows exactly how to maintain the site. By showing her a workflow that allows her to sync from staging to production, she can now manage her site with confidence.
-
-## Why This Matters
-
-Not every project needs to be enterprise-scale to be meaningful. Fairview serves families in a local community, and a good website can be the difference between a parent enrolling their child or moving on to the next search result. This project reminded me why I got into building things in the first place.
+Staging also gave Melissa somewhere to try an edit and check how it looked before publishing.
+I recorded the steps for moving a change from staging to the live site so she could follow
+them again the next time she needed to make an update.

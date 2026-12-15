@@ -1,7 +1,7 @@
 ---
 title: Hardening a public AI endpoint
 date: 2026-07-09
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-07-01
 summary: "A public AI feature is an untrusted-input API with a variable bill attached. Here is the defense-in-depth contract behind this site's Chat, Fit Finder, and MCP endpoints, including what remains external or imperfect."
 tags: ["AgenticAI", "Security", "CloudRun", "Cloudflare", "GCP", "Builder"]
@@ -84,7 +84,7 @@ The model tool loops are bounded too. Chat and Fit Finder cannot call tools fore
 
 ## Keep a kill switch close to the handler
 
-When `AI_ENABLED=false`, Chat and Fit Finder return a structured `503` before making a Gemini call. That is intentionally simpler than redeploying code under pressure.
+When `AI_ENABLED=false`, Chat and Fit Finder return a structured `503` before making a Gemini call. The deployment workflows update only the environment variables they own, so a release preserves that setting. The service check expects the specific disabled response when the switch is off.
 
 The switch defaults to enabled. That avoids silently hiding the feature because of a misspelled variable, but it also means operators have to set `false` deliberately when they need the brake. A kill switch is only useful if the people carrying the pager know the exact command, response, and recovery path.
 
@@ -92,11 +92,14 @@ The MCP tools that invoke Chat or Fit Finder reuse those handlers, so they inher
 
 ## Treat model-controlled links as hostile output
 
-Fit Finder returns a call to action with text and a link. That link is model-controlled data heading toward an anchor tag, so the server validates it before returning the analysis.
+Fit Finder uses a fixed email address. When the model names a skill, the server looks up its
+evidence in the published index and builds the project link from a known slug. If the model
+returns an inconsistent score or an assessment with no support for a positive match, the
+visitor can retry without being shown a made-up percentage.
 
-Single-slash relative links must resolve back to this site's origin. Absolute links must use HTTPS or `mailto:`. Protocol-relative URLs, backslashes, control characters, surrounding whitespace, unparseable values, and dangerous schemes are rejected. An invalid model result is replaced with a known fallback CTA.
-
-This is scheme and origin-shape validation, not an endorsement of every HTTPS destination a model might name. The client still renders assistant Markdown through DOMPurify before inserting HTML. Output safety needs both a structured boundary for known fields and sanitization at the rendering boundary.
+Chat takes a different path. DOMPurify keeps basic formatting and a limited set of portfolio
+links. A reply cannot embed a remote image. The application also stopped recording outbound
+destinations in analytics, so a generated query string cannot land in a click event.
 
 ## Do not send private AI text to analytics
 
@@ -106,19 +109,13 @@ The local PostHog configuration disables autocapture, rage-click capture, automa
 
 That is what the repository enforces. PostHog project retention and any remote settings are provider state, so they still need separate review. Client-side privacy controls narrow what this app sends; they do not certify an external account.
 
-## The defense is the composition
+## What I still have to check after a release
 
-The path now reads like this:
+I can run the origin checks locally and still ship a page with missing HTTP headers.
+The release workflows now make public GET requests for pages, a static file and a URL that
+should return 404. They compare the responses with the header policy in the repository
+and report differences.
 
-1. Cloudflare applies the externally activated edge contract.
-2. Cloud Run verifies the Worker token before trusting the client-IP header.
-3. Edge and per-instance limits bound request frequency at different scopes.
-4. Body, field, history, variant, and tool-loop caps bound the work per request.
-5. Guardrails reject known off-topic and extraction patterns without pretending to solve injection generally.
-6. A kill switch stops model calls at the handler.
-7. CTA validation and HTML sanitization constrain generated output before browser use.
-8. Analytics controls keep user/model text out of intentional telemetry.
-
-There is no single “AI security” middleware in that list. There is a sequence of small controls, each protecting the assumptions of the next one.
-
-That is the pattern I trust: make the public contract explicit, test the deterministic boundaries hard, label external state as external, and never let a fluent model response erase the fact that this is still an internet-facing API.
+A warning leaves the release in place. I still need to inspect the rules active at the
+edge and confirm what a visitor actually receives. The same goes for the shared rate
+limit and the Worker’s choice of origin for MCP.

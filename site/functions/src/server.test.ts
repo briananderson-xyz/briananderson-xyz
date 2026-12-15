@@ -126,6 +126,31 @@ describe("rate-limit identity and bounds", () => {
   });
 });
 
+test("an intentional AI shutdown stops both handlers before they contact providers", async (t) => {
+  const original = process.env.AI_ENABLED;
+  process.env.AI_ENABLED = "false";
+  const fetchOriginal = globalThis.fetch;
+  const network = t.mock.method(globalThis, "fetch", (url: string, options: RequestInit) => {
+    assert.equal(new URL(url).hostname, "127.0.0.1");
+    return fetchOriginal(url, options);
+  });
+  try {
+    for (const path of ["/chat", "/fit-finder"]) {
+      await withServer(async (baseUrl) => {
+        const response = await post(baseUrl, path, JSON.stringify({
+          message: "Hello", jobDescription: "TypeScript engineer"
+        }), { "x-origin-verify": process.env.ORIGIN_VERIFY_TOKEN ?? "" });
+        assert.equal(response.status, 503);
+        assert.equal(JSON.parse(response.body).code, "ai_disabled");
+      });
+    }
+    assert.equal(network.mock.callCount(), 2);
+  } finally {
+    if (original === undefined) delete process.env.AI_ENABLED;
+    else process.env.AI_ENABLED = original;
+  }
+});
+
 describe("API middleware ordering", () => {
   const originalToken = process.env.ORIGIN_VERIFY_TOKEN;
   const originalNodeEnv = process.env.NODE_ENV;

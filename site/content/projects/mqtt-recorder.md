@@ -1,7 +1,7 @@
 ---
 title: "mqtt-recorder: Record, Replay, and Mirror MQTT"
 date: 2026-02-13
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-02-09
 period: "2026"
 summary: "A generic Rust MQTT recorder, passthrough, and replay tool with a CLI and basic TUI, first used to keep local ProveIT demo work moving when remote streams were unavailable."
@@ -42,9 +42,8 @@ does not depend on ProveIT, EdgeMind, or a particular topic hierarchy.
 - **Correctness under messy inputs:** automatic binary detection with base64 encoding for safe CSV storage, plus CSV validation and repair for files that got corrupted.
 - **Protocol and transport depth:** MQTT v3.1.1 and v5 support (v5 by default), TLS with certificate authentication, wildcard and file-driven topic filtering, periodic health-check monitoring, and a verify mode that independently compares source messages against the embedded broker's output.
 
-## What It Demonstrates
+## Checking the replay
 
-This was my first foray into using AI to help build a Rust tool; I have never fully learned Rust. The
-result was useful beyond its first setting: a CLI and basic TUI around generic recording, passthrough,
-and replay, plus an embedded broker and checks around message handling. The original demo proved the
-contract against a real need without implying production use or broader Rust expertise.
+This was my first time building a Rust tool with AI assistance. Having the dashboard light up
+was a useful first check. To check the messages themselves, I added a verify mode that compares
+the source stream with the embedded broker’s output.

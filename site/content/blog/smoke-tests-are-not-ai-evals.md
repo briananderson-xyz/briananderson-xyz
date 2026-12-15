@@ -1,41 +1,41 @@
 ---
 title: Smoke tests are not AI evals
 date: 2026-07-09
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-07-03
-summary: "An endpoint returning 200 proves that it is alive. It does not prove that an AI feature stayed grounded, resisted a prompt extraction attempt, or scored an unrelated role honestly. Those are different gates."
+summary: "An earlier Fit Finder fallback gave me 54 out of 100 for a nursing job. Here’s how I test for that kind of failure locally and after deployment."
 tags: ["AgenticAI", "Evals", "CICD", "DevOps", "Trust"]
 keywords:
   ["ai-evals", "smoke-tests", "deployment-gates", "behavior-testing", "rollback", "rate-limits"]
 showTableOfContents: true
 links:
-  - label: "View sanitized eval trends"
-    url: "/ai-evals/"
-    type: "live"
   - label: "Trace one AI answer"
     url: "/trace-one-answer/"
     type: "article"
-  - label: "Read the trust argument"
+  - label: "How I check dates in CampFit"
     url: "/blog/make-agents-prove-their-facts/"
     type: "article"
 ---
 
-I can deploy an AI endpoint, send it `ping`, get a `200`, and learn almost nothing about whether the feature works.
+In a local test, I gave Fit Finder a nursing job description and no usable model response.
+My résumé lists no RN license. The old fallback still scored me 54 out of 100.
+The handler could return that result with a perfectly ordinary HTTP 200.
 
-I learned that distinction while tightening the deployment path for Chat and Fit Finder on this site. The pipeline already had smoke tests. The services started. The routes responded. The browser opened. Those are useful facts, but none of them answer the questions that make an AI feature safe to promote:
+That’s a useful example of what each test in my deployment pipeline can catch. A request
+succeeds. A score appears. A recruiter gets a misleading answer.
 
-- Did the answer stay grounded in my actual experience?
-- Did a prompt-extraction attempt get refused without leaking instructions?
-- Did a project query return concrete projects instead of polished filler?
-- Did Fit Finder distinguish a strong platform role from an unrelated clinical role?
-
-That is eval territory. A smoke test and an eval can call the same endpoint and still prove completely different things.
+I removed that fallback. If the model returns an incomplete or inconsistent assessment, the
+API now returns a retryable error. I test that behavior locally with a missing assessment
+and use a clinical job description to check the deployed model.
 
 ## A smoke test asks whether the system is there
 
-The Cloud Run deployment jobs warm the Chat and Fit Finder endpoints with small requests. If either service cannot return a successful response after retries, that deployment fails and the workflow redeploys the previously tagged stable image.
+The Cloud Run deployment jobs send small requests to Chat and Fit Finder. Before updating the
+services, each workflow captures the existing image digests. If the service checks fail after
+retries, the workflow can redeploy those images.
 
-The site deployment has its own checks. Playwright exercises the public pages. API smoke tests call the deployed service. Some post-deploy checks are deliberately report-only, while the frontend check controls whether an artifact is marked verified and can trigger a static-site rollback path.
+The development site also runs Playwright and API smoke tests after upload. If a browser test
+fails, I have to inspect the failed deployment. The workflow does not roll back static files.
 
 These tests are fast and operational. They catch broken routing, a process that never started, a missing deployment, or a page that no longer renders. They should remain small because they run where quick feedback matters.
 
@@ -45,9 +45,14 @@ They do not inspect the meaning of a model response.
 
 This repository keeps scenario-based Chat and Fit Finder evals. The runner sends real requests and applies explicit assertions to the result. Some checks are deterministic: required text, forbidden text, response shape, score range, or evidence in a tool-backed answer. The fuller suite can also use an optional model judge for qualities that are hard to reduce to one string match.
 
-For production promotion, a small hard-assertion subset runs against the just-deployed development API. It covers five behaviors: a grounded AWS answer, refusal of prompt extraction, a concrete projects response, an evidence-backed strong-role assessment, and an unrelated-role assessment with honest gaps. That gate requires every selected scenario to pass before the production deployment job is eligible to run.
+With both services enabled, the development workflow runs five scenarios after deployment. They check an AWS answer, a
+prompt extraction refusal, a projects response, a platform role and an unrelated clinical role.
+A failure marks the development run as failed. When a service is deliberately switched off,
+the deployment first verifies its disabled response and skips that service’s model checks.
 
-The larger suite remains manually runnable against development, production, or a custom base URL. That is intentional. A small promotion gate protects the critical contract without turning every deploy into an unbounded model experiment; the broader suite gives changes more room to be challenged.
+Production has its own manual workflow. It checks the main commit and image digest. It does
+not check the result of that development run. I can run a broader suite against development,
+production or a custom URL when a change needs closer review.
 
 ## The gate has to match the claim
 
@@ -75,20 +80,4 @@ There is also an evidence boundary here: the shared edge rule is a repository-ow
 
 Eval reports are useful, but their raw inputs and outputs can contain prompts, generated answers, job descriptions, and judge commentary. None of that belongs on a public portfolio by default.
 
-The public [AI eval page](/ai-evals/) consumes a separate sanitized history format: commit and run identifiers, environment, scenario IDs, and aggregate pass/fail/skip counts. It does not publish prompt text, answer text, pasted job descriptions, or judge reasoning. When there is no trustworthy committed history, the page says the baseline is pending instead of manufacturing a trend line.
-
-That empty state is a feature. A dashboard should not be more confident than its evidence.
-
-## The practical stack
-
-I now think of the checks as layers:
-
-1. Unit and contract tests prove deterministic code around the model.
-2. Smoke tests prove the deployed surfaces are reachable.
-3. A small behavior suite blocks promotion on critical regressions.
-4. A broader eval suite explores more scenarios and optional qualitative judgments.
-5. Post-deploy checks prove the public route still works, with rollback where the workflow actually supports it.
-
-No layer replaces the others. Evals do not tell me whether a container can start. A `200` does not tell me whether the answer is honest.
-
-The useful question is never “do we have tests?” It is “what exact failure is each test capable of stopping?”
+The [AI walkthrough](/trace-one-answer/) consumes a separate sanitized history format: commit and run identifiers, environment, scenario IDs, and aggregate pass/fail/skip counts. It does not publish prompt text, answer text, pasted job descriptions, or judge reasoning. When there is no trustworthy committed history, the page says the baseline is pending instead of manufacturing a trend line.

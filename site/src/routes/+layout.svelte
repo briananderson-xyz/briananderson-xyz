@@ -16,7 +16,6 @@
   import { beforeNavigate, afterNavigate, onNavigate } from "$app/navigation";
   import { loadPostHog, POSTHOG_PRIVACY_CONFIG, withPostHog } from "$lib/utils/posthog-lazy";
   import { PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST } from "$env/static/public";
-  import ExternalLinkModal from "$lib/components/ExternalLinkModal.svelte";
 
   const siteUrl = "https://briananderson.xyz";
   // Site-wide WebSite JSON-LD (no SearchAction: no site search endpoint exists).
@@ -60,33 +59,6 @@
   let shortcutsHelpVisible = $state(false);
   let chatbotVisible = $state(false);
   let fitFinderVisible = $state(false);
-  let externalLinkUrl = $state("");
-
-  function handleDocumentClick(e: MouseEvent) {
-    const anchor = (e.target as HTMLElement).closest("a");
-    if (!anchor) return;
-    const href = anchor.getAttribute("href");
-    if (!href || !href.startsWith("http")) return;
-    try {
-      const url = new URL(href);
-      if (url.hostname === "briananderson.xyz" || url.hostname.endsWith(".briananderson.xyz"))
-        return;
-    } catch {
-      return;
-    }
-    e.preventDefault();
-    externalLinkUrl = href;
-  }
-
-  function confirmExternalLink() {
-    if (!externalLinkUrl) return;
-    trackEvent("external_link_clicked", {
-      url: externalLinkUrl,
-      host: new URL(externalLinkUrl).hostname
-    });
-    window.open(externalLinkUrl, "_blank", "noopener,noreferrer");
-    externalLinkUrl = "";
-  }
   let { children, data } = $props();
 
   const shortcuts: KeyboardShortcut[] = [
@@ -124,6 +96,7 @@
     {
       key: "f",
       meta: true,
+      shift: true,
       description: "Open Fit Finder",
       handler: () => {
         // Close other modals first
@@ -132,7 +105,7 @@
         shortcutsHelpVisible = false;
         // Open Fit Finder
         fitFinderVisible = true;
-        trackEvent("keyboard_shortcut_used", { shortcut: "cmd+f" });
+        trackEvent("keyboard_shortcut_used", { shortcut: "cmd+shift+f" });
         trackEvent("fit_finder_opened", { source: "shortcut" });
       }
     },
@@ -149,16 +122,6 @@
         // Open shortcuts help
         shortcutsHelpVisible = true;
         trackEvent("keyboard_help_opened", { source: "shortcut" });
-      }
-    },
-    {
-      key: "h",
-      meta: true,
-      description: "Go Home",
-      handler: () => {
-        if (browser) {
-          window.location.href = "/";
-        }
       }
     },
     {
@@ -308,11 +271,3 @@
 />
 
 <ScrollToTop />
-
-<svelte:document onclick={handleDocumentClick} />
-
-<ExternalLinkModal
-  url={externalLinkUrl}
-  onConfirm={confirmExternalLink}
-  onCancel={() => (externalLinkUrl = "")}
-/>

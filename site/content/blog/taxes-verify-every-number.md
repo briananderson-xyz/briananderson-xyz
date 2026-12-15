@@ -1,52 +1,53 @@
 ---
 title: A tax workspace that won't trust a number until it's verified
 date: 2026-06-30
-updated: 2026-07-12
+updated: 2026-12-15
 projectDate: 2026-04-20
-summary: "I built a local-first tool that turns a household's pile of tax paperwork into a checked, source-attributed dataset. The interesting part is not the parsing. It is that nothing gets trusted until it earns it, and every derived number remembers where it came from."
+summary: "When a corrected W-2 arrives, which calculations do I need to run again? My local tax workspace keeps the original numbers and traces what depended on them."
 tags: ["Builder", "DataProvenance", "TypeScript", "MCP", "AgenticAI"]
 keywords: ["taxes", "provenance", "verification", "mcp", "trust", "local-first", "kontourai"]
 showTableOfContents: true
 ---
 
-Once a year, every household turns into a small, badly organized data pipeline. W-2s, a stack of 1099s, a 1098, paystubs, last year's return. Some of it arrives twice. Some of it gets corrected after the fact. Somewhere in that pile are the handful of numbers your taxes actually depend on, and the cost of getting one of them wrong is not a stack trace, it is a letter from the IRS.
+Say I’ve finished estimating my taxes when a corrected W-2 arrives. The wages are the
+same. The federal withholding changed. I want to know which numbers in my estimate just
+went stale.
 
-So I built myself a tax workspace. And the same idea I keep [coming back to](/blog/make-agents-prove-their-facts/) shows up here too: the hard part was never reading the documents. It was deciding which numbers to trust.
+I could replace the old PDF and run everything again. That would give me a new estimate.
+I’d still have to open both forms to explain why the total moved.
 
-## The problem with "just extract the fields"
+## Keep both copies
 
-The naive version of this app is easy. Point a parser at a W-2, pull out the boxes, add them up. I could have shipped that in an afternoon.
+In my [tax workspace](/projects/tax-workspace/), the parser records the value of each box
+along with the document it came from. So now I have two answers for box 2, federal income
+tax withheld. They disagree. That’s useful information, and I want it on screen.
 
-It would also be quietly wrong on exactly the cases that matter. You get a corrected W-2 and now two documents disagree. You have three brokerage 1099s and one is a composite that overlaps the others. A paystub says one thing and the official form says another. A tool that just extracts fields will confidently pick one and move on, and you will never know it made a choice.
+The workspace uses source precedence and confidence to suggest a value. When the answer is
+unambiguous, the system can verify it automatically. Competing candidates or a
+medium-confidence result require a decision from me. Only verified values go into the
+calculation.
 
-I did not want a confident tool. I wanted a careful one.
+In this example I can check the correction, accept the new amount and still see what
+the original said.
 
-## Facts have to earn their way to trusted
+## Follow the correction
 
-So every value moves through three explicit stages, and they are actually separate things in the system, not just a status flag:
+A calculation keeps links to the facts it used. Starting from the superseded amount,
+the workspace can flag calculations that need another run. Starting from the new total,
+I can follow those same links back to a particular box on a particular form.
 
-- **Extracted:** the raw number a parser pulled off a document, with its source attached.
-- **Resolved:** the best candidate, chosen by source precedence and confidence when several documents describe the same thing.
-- **Verified:** confirmed, either promoted by the system when it is unambiguous or settled by me when it is not.
+There’s another source of changes that’s easy to overlook. My documents can stay exactly
+the same while I fix a tax rule. I keep citations to the IRS and Colorado publications
+for brackets, thresholds and deductions. If a newly parsed figure conflicts with one
+already on file, I get a chance to look at the publication and the change history.
 
-The important rule is what the system refuses to do. If a value still has competing candidates, or the winner is only medium-confidence, it is marked as needing verification and it will **not** be promoted to trusted. Ambiguous facts stay visible until someone settles them. The losing candidates do not get deleted either. They stay in the record, so "why did it pick that number?" always has an answer.
+## Where an agent fits
 
-Withholding and the downstream analysis are then computed only from verified inputs. The app is allowed to import a mess. It is not allowed to quietly launder that mess into a number you would put on a form.
+The form parsers are deterministic. I exposed the workflow through
+[Model Context Protocol](https://modelcontextprotocol.io/) tools so an agent can help
+work through the documents. It encounters the same unresolved box 2 that I do. It can’t
+use either amount in a calculation while the conflict is open.
 
-## Every derived number remembers where it came from
-
-The part I am most happy with is the provenance graph. A derived tax position carries **derivation edges** back to the exact source facts it depends on. Change one of those source facts, say a corrected W-2 supersedes the original, and the system can emit a recompute signal for everything downstream, while keeping the superseded fact in the graph rather than pretending it never existed.
-
-I gave the tax _rules_ the same treatment. Standard deductions, brackets, and thresholds are parsed from the official IRS and Colorado source documents, and each value carries citations, a verification status, and a changelog. When a new year's numbers conflict with what is on file, it flags the conflict for review instead of silently overwriting. The rules that decide your taxes should be as auditable as the documents you feed in.
-
-None of this uses an LLM to read your forms, on purpose. Guessing is the one thing you do not want near a tax return. The parsing is deterministic. Where AI comes in is that the whole workspace is exposed as [MCP](https://modelcontextprotocol.io/) tools, so an agent can drive the workflow, and when it does, it operates inside the exact same verification gates a human does. An agent can move things forward. It cannot skip the part where a number has to be verified.
-
-## Where this approach helps
-
-This is a personal, local-first tool. It covers US federal and Colorado, it runs on my own machine against my own documents, and it is nobody's product. I am not going to pretend it saved me a quantified number of hours.
-
-It shares some provenance ideas with [CampFit](/projects/campfit/): keep the source attached, expose
-conflicts, and require review before a value moves downstream. The stakes and implementation are
-different, so this is a useful comparison rather than a claim that one pattern solves every domain.
-
-The [Tax Workspace project case study](/projects/tax-workspace/) maps the architecture, trust boundary, and constraints in a more structured format.
+I run this locally for my own federal and Colorado taxes. The question I want it to
+answer at the end of the evening is mundane. Why is the estimate different from the
+one I wrote down this morning?

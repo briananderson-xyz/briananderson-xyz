@@ -1,8 +1,9 @@
 ---
 title: "Trident Pipeline & Golden Paths"
 date: 2021-01-01
+updated: 2026-12-15
 period: "2021 – 2024"
-summary: "Establishing enterprise platform engineering and CI/CD at financial services scale."
+summary: "I led integration work on a bank’s shared deployment pipeline. Teams with different application stacks could use the same approved process to deploy to Kubernetes."
 tags: ["DevOps", "PlatformEngineering", "CICD", "Kubernetes", "Governance", "Leader"]
 keywords:
   ["discover", "trident", "golden-paths", "financial-services", "datadog", "instana", "jenkins"]
@@ -15,24 +16,32 @@ links:
     type: "case-study"
 ---
 
-## The Challenge
+## What could teams share?
 
-**Discover Financial Services** operates at a scale where developer friction has real cost. Thousands of engineers, thousands of microservices, and a regulatory environment where every deployment carries compliance implications. The challenge wasn't just speed. It was building a deployment framework that could move fast _and_ satisfy the governance requirements that come with handling financial data at global scale.
+A product team at Discover needed a way to ship its application. The bank needed to know
+that every deployment followed the required security and compliance checks. Teams used
+different stacks, so a single application template would only get us so far.
 
-I joined as a **Technical Director** leading the integration side of the Trident pipeline, the internal platform that would standardize how Discover's engineering teams shipped software. At peak, the engagement involved over **300 dedicated staff** working to transition **5,000+ applications** onto the new framework, with an estimated **$30M in savings** through reduced operational overhead and standardized tooling.
+As a Technical Director, I led the integration work on Trident, Discover’s shared delivery
+pipeline. My part of the job was deciding where the standard process ended and
+application-specific configuration began.
 
-## What I Built
+## The integration layer
 
-- **Golden Paths:** Established pre-approved, "best practice" deployment patterns that baked in security and compliance by default. Instead of every team reinventing their deployment process, Golden Paths gave them a proven route that was already cleared by security and compliance, reducing onboarding from weeks to days.
-- **Integration Logic:** Built the modular automation and API layers that allowed diverse product teams to onboard onto the Trident framework. Each team had different tech stacks and different requirements, so the integration layer had to be flexible enough to accommodate variation while enforcing the standards that mattered.
-- **Kubernetes Abstraction:** Created tooling to simplify the developer experience, moving the focus from "how to deploy" to "what to build." Engineers shouldn't need to be Kubernetes experts to ship reliably.
+I built modular automation and APIs so teams could supply their application’s configuration
+and use a pre-approved deployment path. We called those paths Golden Paths. Each one put
+the security and compliance checks in the pipeline and handled the Kubernetes deployment
+details for the team.
 
-## Key Outcomes
+That gave us a practical way to make a change across teams. We could update a shared
+integration once and keep the application-specific settings with each team.
 
-- **Velocity:** Reduced deployment lead time by **90%** for teams adopting the new pipeline.
-- **Scale:** Successfully standardized delivery for hundreds of internal engineering squads across the organization.
-- **Reliability:** Improved the security posture by enforcing "compliance-as-code" within every build. In financial services, this isn't optional.
+## The results
 
-## Lessons Learned
+Teams adopting the pipeline cut deployment lead time by 90%. That figure comes from my
+work on the engagement.
 
-Financial services taught me that governance isn't the enemy of velocity. It's a design constraint. The best platform engineering work doesn't fight compliance requirements, it encodes them. When security and compliance are built into the pipeline itself, teams actually move faster _because_ they don't have to think about it.
+[Valtech’s case study](https://www.valtech.com/en-us/work/discover/) describes the wider
+program. Discover had more than 5,000 applications, and Valtech reports an estimated
+$30M in savings from Trident. Those figures describe the scale and outcome of the combined
+effort.

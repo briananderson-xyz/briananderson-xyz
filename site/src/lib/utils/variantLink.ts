@@ -1,10 +1,14 @@
 import { variants } from '$lib/data/variants';
 
 const defaultVariant = 'default';
+
+export function isAlternateVariant(value: string | null | undefined): value is 'ops' | 'builder' {
+  return value === 'ops' || value === 'builder';
+}
 const basePath = 'https://briananderson.xyz';
 
 export function addVariant(path: string, variant: string | null | undefined): string {
-  if (!variant || variant === defaultVariant) return path;
+  if (!isAlternateVariant(variant)) return path;
 
   // Handle canonical paths
   if (path === '/' || path === '/index.html') {
@@ -19,11 +23,9 @@ export function addVariant(path: string, variant: string | null | undefined): st
     return `/${variant}/${path.slice(1)}`;
   }
 
-  // Ensure we don't add duplicate query params
-  if (path.includes(`v=${variant}`)) return path;
-
-  const separator = path.includes('?') ? '&' : '?';
-  return `${path}${separator}v=${variant}`;
+  const url = new URL(path, basePath);
+  url.searchParams.set('v', variant);
+  return url.pathname + url.search + url.hash;
 }
 
 export function removeVariant(path: string): string {
@@ -43,7 +45,7 @@ export function getVariant(url: URL): string | null {
   // We can safely skip the query param check and rely on path-based detection
   try {
     const queryVariant = url.searchParams.get('v');
-    if (queryVariant) return queryVariant;
+    if (isAlternateVariant(queryVariant)) return queryVariant;
   } catch {
     // Ignore error during prerendering
   }
@@ -96,7 +98,7 @@ function removeVariantFromPath(path: string): string {
 }
 
 export function getRedirectTarget(path: string, variant: string | null | undefined): string | null {
-  if (!variant || variant === defaultVariant) {
+  if (!isAlternateVariant(variant)) {
     return null;
   }
 

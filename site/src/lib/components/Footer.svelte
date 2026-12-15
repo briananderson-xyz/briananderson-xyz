@@ -22,7 +22,6 @@
         {/if}
       </span>
       <span class="mx-2 opacity-50">|</span>
-      <span class="opacity-70 text-[10px]">v1.0.0</span>
       <VariantSwitcher />
     </div>
 
@@ -30,7 +29,6 @@
       aria-label="Site and contact links"
       class="flex flex-wrap items-center justify-center gap-4"
     >
-      <a href="/now/" class="hover:text-skin-accent transition-colors">[ current focus ]</a>
       <a href="/trace-one-answer/" class="hover:text-skin-accent transition-colors"
         >[ how ai works ]</a
       >

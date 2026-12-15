@@ -34,6 +34,38 @@ test.describe('AI Chat', () => {
     await page.waitForLoadState('networkidle');
   });
 
+  test("recovers from rejected turns and strips remote media and links", async ({ page }) => {
+    const requests: unknown[] = [];
+    await page.route("**/chat", async (route) => {
+      requests.push(route.request().postDataJSON());
+      if (requests.length === 1) {
+        await route.fulfill({ status: 503, json: { code: "ai_disabled" } });
+      } else {
+        await route.fulfill({
+          json: {
+            response: "Here is [Station](/projects/station/). [Offsite](https://example.org/private) ![pixel](https://example.org/pixel)"
+          }
+        });
+      }
+    });
+    await page.keyboard.press("Meta+i");
+    const input = page.getByTestId("chat-input");
+    await input.fill("é".repeat(1025));
+    await expect(page.getByTestId("send-button")).toBeDisabled();
+    await input.fill("First question");
+    await input.press("Enter");
+    const log = page.getByRole("log");
+    await expect(log).toContainText("temporarily unavailable");
+    await input.fill("Tell me about Station");
+    await input.press("Enter");
+    await expect(log.getByRole("link", { name: "Station" })).toBeVisible();
+    await expect(log.locator('img, a[href*="example.org"]')).toHaveCount(0);
+    expect(requests).toEqual([
+      { message: "First question", history: [] },
+      { message: "Tell me about Station", history: [] }
+    ]);
+  });
+
   test('should open chat with keyboard shortcut', async ({ page }) => {
     // Wait for page to fully load
     await page.waitForLoadState('networkidle');

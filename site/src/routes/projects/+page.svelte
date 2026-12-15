@@ -30,7 +30,12 @@
   let filters = $state<ProjectFilters>({ ...EMPTY_PROJECT_FILTERS });
   let compared = $state<string[]>([]);
   let queryReady = $state(false);
-  const visibleProjects = $derived(queryReady ? filterProjects(projects, filters) : projects);
+  const showTools = $derived(Object.values(filters).some(Boolean));
+  const visibleProjects = $derived(
+    queryReady && showTools
+      ? filterProjects(projects, filters)
+      : projects.filter((project) => !project.slug.startsWith("kontour-"))
+  );
   const comparedProjects = $derived(
     compared
       .map((slug) => projects.find((project) => project.slug === slug))
@@ -96,7 +101,7 @@
     <h1 class="text-3xl font-bold tracking-tight">./projects</h1>
   </div>
   <p class="font-mono text-skin-muted mb-8 border-l-2 border-skin-border pl-4">
-    A collection of deployed systems and experiments.
+    Selected work in banking, commerce and AI, alongside tools I built for myself and my community.
   </p>
 
   <form
@@ -117,7 +122,7 @@
           ./filter_projects
         </h2>
         <p class="mt-1 text-sm text-skin-muted">
-          Narrow the catalog by documented project metadata.
+          Filter by role or technology to find a project, including individual Kontour tools.
         </p>
       </div>
       <button
@@ -196,7 +201,11 @@
 
   <div class="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-sm">
     <p class="text-skin-muted" aria-live="polite">
-      Showing {visibleProjects.length} of {projects.length} projects
+      {#if showTools}
+        Showing {visibleProjects.length} of {projects.length} projects
+      {:else}
+        {visibleProjects.length} projects · Kontour tools grouped together
+      {/if}
     </p>
     <p class="text-skin-muted" aria-live="polite">
       Compare {compared.length}/{MAX_COMPARED_PROJECTS} selected
@@ -300,6 +309,18 @@
               </div>
             </div>
           </a>
+          {#if p.slug === "kontour" && !showTools}
+            <details class="mt-2 text-sm">
+              <summary class="cursor-pointer text-skin-accent">Explore the six tools</summary>
+              <ul class="mt-2 space-y-2">
+                {#each projects.filter((project) => project.slug.startsWith("kontour-")) as tool}
+                  <li>
+                    <a class="underline" href={projectHref(tool.route)}>{tool.metadata.title}</a>
+                  </li>
+                {/each}
+              </ul>
+            </details>
+          {/if}
           <label
             class="mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded border border-skin-border px-3 py-2 font-mono text-sm text-skin-muted focus-within:border-skin-accent"
           >

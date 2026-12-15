@@ -1,45 +1,49 @@
 - id: discover-platform-scale-and-savings
   homepageOrder:
     leader: 1
-  text: "CI/CD standardization across 5,000+ enterprise apps, with an estimated $30M in savings"
+  text: "A shared delivery pipeline for a bank with 5,000+ applications and an estimated $30M in savings"
   caseStudyRoute: /projects/discover-trident/
   source:
     path: projects/discover-trident.md
-    excerpt: "At peak, the engagement involved over 300 dedicated staff working to transition 5,000+ applications onto the new framework, with an estimated $30M in savings through reduced operational overhead and standardized tooling."
-  evidenceState: documented
+    excerpt: "Discover had more than 5,000 applications, and Valtech reports an estimated $30M in savings from Trident."
+  evidenceState: externally-corroborated
+  corroboration:
+    publisher: "Valtech"
+    url: "https://www.valtech.com/en-us/work/discover/"
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
 
 - id: gfs-deployment-velocity
   homepageOrder:
     leader: 2
     ops: 2
-  text: "From 4 releases per year to 2,920; multiple deployments per day became routine"
+  text: "An ordering platform went from 4 deployments a year to 2,920"
   caseStudyRoute: /projects/gfs-ordering-platform/
   source:
     path: projects/gfs-ordering-platform.md
-    excerpt: "Deployment velocity: From 4 releases per year to 2,920. Multiple deployments per day became routine."
-  evidenceState: documented
+    excerpt: "Deployments went from 4 per year to 2,920. That’s an average of eight a day."
+  evidenceState: externally-corroborated
+  corroboration:
+    publisher: "Google Cloud"
+    url: "https://cloud.google.com/customers/gordon-food-service"
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
 
 - id: discover-deployment-lead-time
   homepageOrder:
     leader: 3
     ops: 1
-  text: "90% deployment lead-time reduction for teams adopting the Trident pipeline"
+  text: "Teams cut deployment lead time by 90% after adopting the shared pipeline"
   caseStudyRoute: /projects/discover-trident/
   source:
     path: projects/discover-trident.md
-    excerpt: "Velocity: Reduced deployment lead time by 90% for teams adopting the new pipeline."
+    excerpt: "Teams adopting the pipeline cut deployment lead time by 90%."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
 
 - id: kiro-activity-ranking
-  homepageOrder:
-    leader: 4
-    builder: 1
+  homepageOrder: {}
   text: "Top 0.03% of global Kiro CLI usage, as of April 2026"
   caseStudyRoute: /projects/kiro-agent-workflows/
   source:
@@ -47,53 +51,66 @@
     excerpt: "Top 0.03% of global Kiro CLI usage, as of April 2026."
   evidenceState: self-reported
   freshness:
-    reviewedAt: 2026-07-12
+    reviewedAt: 2026-12-15
 
 - id: gfs-zero-downtime
   homepageOrder:
     ops: 3
-  text: "Zero customer-facing downtime through the ordering-platform migration and beyond"
+  text: "Migrated an ordering platform without interrupting customer orders"
   caseStudyRoute: /projects/gfs-ordering-platform/
   source:
     path: projects/gfs-ordering-platform.md
-    excerpt: "Reliability: Zero customer-facing downtime through the entire migration and beyond."
+    excerpt: "We completed the migration without interrupting customer orders."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
 
 - id: stallion-observability
   homepageOrder:
     ops: 4
     builder: 4
-  text: "Agent runs instrumented with OpenTelemetry plus Prometheus/Grafana"
+  text: "Traced agent latency, cost and failures with OpenTelemetry and Grafana"
   caseStudyRoute: /projects/stallion-agent-platform/
   source:
     path: projects/stallion-agent-platform.md
-    excerpt: "Tracing and metrics: Instrumented the platform with OpenTelemetry plus Prometheus/Grafana so agent runs exposed latency, cost, tool usage, and failure patterns."
+    excerpt: "I used OpenTelemetry to trace agent runs and Prometheus and Grafana to compare latency, cost, tool usage and failures across runs."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
 
 - id: kiro-prompt-evaluation
   homepageOrder:
+    leader: 4
     builder: 2
-  text: "Reusable agent workflows evaluated with promptfoo before release"
+  text: "Tested AI workflows with promptfoo to catch conflicting instructions before release"
   caseStudyRoute: /projects/kiro-agent-workflows/
   source:
     path: projects/kiro-agent-workflows.md
-    excerpt: "Evaluation before release: Used promptfoo to test prompts and workflow behavior before publishing changes, specifically looking for contradictions, weak instructions, and brittle behavior."
+    excerpt: "I used promptfoo to test prompt changes before release and look for contradictory instructions."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-07-12
+    reviewedAt: 2026-12-15
 
 - id: stallion-mcp-orchestration
   homepageOrder:
     builder: 3
-  text: "MCP tool orchestration with automatic server lifecycle management"
+  text: "Automated startup and shutdown of MCP servers for AI agents"
   caseStudyRoute: /projects/stallion-agent-platform/
   source:
     path: projects/stallion-agent-platform.md
-    excerpt: "MCP orchestration: Integrated Model Context Protocol (MCP) servers with automatic lifecycle management so tools could be attached and swapped cleanly."
+    excerpt: "Stallion starts and stops the MCP servers that provide tools to the agents."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-07-09
+    reviewedAt: 2026-12-15
+
+- id: campfit-review
+  homepageOrder:
+    builder: 1
+  text: "Built a Denver camp directory where people review AI-extracted details before publication"
+  caseStudyRoute: /projects/campfit/
+  source:
+    path: projects/campfit.md
+    excerpt: "A reviewer checks each proposed value against its source before it appears in the directory."
+  evidenceState: documented
+  freshness:
+    reviewedAt: 2026-12-15

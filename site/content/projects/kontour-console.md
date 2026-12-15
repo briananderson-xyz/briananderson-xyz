@@ -1,9 +1,9 @@
 ---
-title: "Console: A Local Operating Plane for Kontour"
+title: "Console: Finding the check that stopped a run"
 date: 2026-05-31
-updated: 2026-06-29
+updated: 2026-12-15
 period: "2026 – Present"
-summary: "A local-first operating plane that composes claim, process, review, proof, freshness, and next-action projections without replacing the products that own them."
+summary: "A local inspector for following a blocked workflow back to its source, replaying events and finding the next action."
 tags:
   [
     "AgenticAI",
@@ -41,31 +41,17 @@ links:
     type: "case-study"
 ---
 
-## The Problem
+## Where did the run stop?
 
-Portable trust and workflow records are useful on their own, but operating several products still creates a visibility problem. Claims may be stale in one place while a process waits on evidence in another and a human-review queue holds the decision that connects them. A useful suite view has to correlate that state without quietly becoming the new source of truth.
+A change can have a passing test suite and still be waiting for review. Reading the latest
+event alone won’t tell you that. Console links the run to the steps and supporting records
+reported by each tool. Open a waiting step to see what it needs.
 
-## What I Built
+## Following a result back to its owner
 
-Console is the local-first operating plane for [Kontour AI](/projects/kontour/): one place to inspect claim status, process state, proof, review queues, freshness, exceptions, links, and next actions.
+[Flow](/projects/kontour-flow/) decides whether the process can advance.
+[Survey](/projects/kontour-survey/) records a reviewer’s decision on a value.
+Console can put both in view without making a second copy of the rules that produced them.
 
-- Shared event and projection contracts for product-owned state.
-- Local file sinks and deterministic replay of append-only event streams.
-- A read-only inspector for records under `.kontourai/console/`, with compatibility for earlier local paths.
-- A loopback hub with record ingestion, current-state APIs, server-sent events, and a bundled React interface.
-- A deterministic bridge that derives Console events from local [Flow](/projects/kontour-flow/) run files without mutating those runs.
-- Producer helpers for mapping caller-owned Surface, Flow, and Survey state into Console records.
-
-## Architecture and Decisions
-
-Console composes projections; it does not redefine their meaning. [Surface](/projects/kontour-surface/) still owns claim trust state, Flow owns gate transitions, [Survey](/projects/kontour-survey/) owns review records, and products retain authority over actions. The local hub treats action descriptors as inert data rather than a hidden remote-execution channel.
-
-The package uses TypeScript workspaces: a core contract layer, a server and telemetry layer, and a React/Vite UI. Local files are the default persistence and the server binds to loopback by default. Non-loopback local access requires an explicitly configured token.
-
-## Status and Outcomes
-
-Console is an active Apache-2.0 foundation published as `@kontourai/console`. The repository ships a working local inspector, hub, event replay, Flow bridge, and UI. It is explicitly not a hosted production service yet; hosted collaboration and monitoring remain future management-plane concerns rather than current claims.
-
-## What It Demonstrates
-
-Console demonstrates how to design an operating plane without stealing authority from the systems it observes: portable identities, append-only events, deterministic projections, explicit action ownership, and honest product boundaries.
+The local inspector can replay recorded events from files. The server also supports an
+opt-in hosted configuration for teams that need authentication and shared access.

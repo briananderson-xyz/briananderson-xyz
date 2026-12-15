@@ -2,22 +2,18 @@ name: Brian Anderson
 jobTitles:
   - AI Systems Architect
   - Enterprise Solutions Architect
-tagline: Enterprise architect focused on AI platform strategy, cloud modernization, and developer productivity at Fortune 500 scale.
-mission: A builder who happens to work at enterprise scale. By day I shape AI and cloud strategy at AWS; nights and weekends I ship my own products and agent tooling. I care most about the guardrails that make AI something you can actually trust, and the practices that help teams build with it efficiently.
+tagline: >
+  At AWS I help teams build and test AI applications. Before that, I led the integration work on a bank’s delivery platform and designed the architecture for a food distributor’s ordering system.
 email: brian@briananderson.xyz
 location: Denver, CO
 summary: >
-  I'm a builder at heart who works at enterprise scale. Over 15+ years, twelve of them in
-  leadership, I've designed the CI/CD platforms, cloud architectures, and zero-downtime migrations
-  that let Fortune 500 organizations ship software reliably. My work centers on standardizing
-  delivery, reducing systemic risk, and creating leverage through platform thinking, with deep
-  expertise in microservices and observability-driven systems. I view AI as the next evolution of
-  automation: it introduces probabilistic behavior into deterministic systems and therefore needs
-  even stronger architectural guardrails, along with the practices that let teams adopt it
-  efficiently. That same instinct runs through my nights and weekends, where I ship my own products
-  and agent tooling. At AWS, I partner with enterprise leaders to define AI strategy, validate
-  high-impact use cases through rapid prototyping, and build the engineering and operational
-  foundations required to scale these systems into production.
+  I’m an Enterprise Solutions Architect at AWS. I work with customers to decide where AI can
+  help, then build prototypes with their teams to test the idea. One of those prototypes let
+  a caller send a photo by SMS so the person troubleshooting the problem could see it.
+  I’ve spent more than 15 years delivering software, including 12 in leadership roles. At
+  Valtech and Kin + Carta I led integration work on a bank’s delivery pipeline and product
+  architecture for a food distributor’s ordering platform. Outside AWS I started Kontour AI,
+  where we’re building Station to help people review code written with agents.
 skills:
   Cloud & Infrastructure:
     - id: aws
@@ -181,7 +177,7 @@ experience:
   - role: Senior Technical Principal
     company: Kin + Carta
     location: Denver, CO
-    description: Led CI/CD platform engineering at Discover Financial and enterprise cloud adoption at Gordon Food Service.
+    description: Led CI/CD platform engineering for a bank and cloud adoption for a food distributor.
     highlights:
       - text: "CI/CD Platform Engineering (Discover Financial): Led the integration layer for the Trident pipeline, a standardized CI/CD framework spanning 300+ dedicated staff and 5,000+ applications with an estimated $30M in savings. Defined Golden Paths and integration playbooks for production adoption, socialized standards across the organization, and identified gaps in monitoring, AWS integration (via Kubernetes Operators), and deployment strategies (canary, blue/green). Resulted in a 90% reduction in deployment lead time."
         link: /projects/discover-trident/

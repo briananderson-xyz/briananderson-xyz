@@ -73,16 +73,16 @@
       How answers are checked
     </h2>
     <p class="mb-7 mt-2 max-w-3xl text-sm leading-relaxed text-skin-muted">
-      Automated scenarios exercise expected behavior before deployment. The public history contains
-      aggregate counts and opaque scenario IDs only—never prompts, job descriptions, answers, or
-      judge commentary. These checks catch regressions; they do not prove every answer is correct.
+      After a development deployment, automated scenarios check answers from each enabled service.
+      The public history includes aggregate counts and anonymous scenario IDs. Prompts, job
+      descriptions, answers and reviewer comments stay private. The checks cover a sample of
+      questions and can miss errors.
     </p>
     {#if data.history.status === "baseline-pending"}
       <div class="rounded-lg border border-skin-border bg-skin-base/5 p-6">
         <h3 class="mb-2 font-mono text-xl font-bold text-skin-base">Baseline pending</h3>
         <p class="text-sm leading-relaxed text-skin-muted">
-          No reviewed, sanitized historical run has been published yet. Aggregate results will
-          appear here after an identified run is normalized and reviewed.
+          No reviewed results have been published yet.
         </p>
       </div>
     {:else}

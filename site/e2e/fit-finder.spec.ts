@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import type { FitAnalysis } from '../src/lib/types';
 
 test.describe('Fit Finder', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,7 +8,7 @@ test.describe('Fit Finder', () => {
       const body = request.postDataJSON?.() as { jobDescription?: string } | undefined;
       const jobDescription = body?.jobDescription?.toLowerCase() || '';
 
-      let analysis = {
+      let analysis: FitAnalysis = {
         fitScore: 42,
         fitLevel: 'not',
         confidence: 'high',
@@ -66,8 +67,8 @@ test.describe('Fit Finder', () => {
           fitLevel: 'good',
           confidence: 'high',
           matchingSkills: [
-            { name: 'AWS', context: 'Enterprise architecture and modernization' },
-            { name: 'Kubernetes', context: 'Platform engineering across EKS, GKE, and OCP' }
+            { name: 'AWS', context: 'Enterprise architecture and modernization', url: '/projects/kiro-agent-workflows/' },
+            { name: 'Kubernetes', context: 'Platform engineering across EKS, GKE, and OCP', url: 'https://example.org/private' }
           ],
           matchingExperience: [
             {
@@ -137,13 +138,13 @@ test.describe('Fit Finder', () => {
     await page.goto('/');
   });
 
-  test('should open fit finder from connect banner', async ({ page }) => {
+  test('should open fit finder from navigation', async ({ page }) => {
     // Wait for page to fully load and hydrate
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000); // Give time for JS to initialize
 
     // Try keyboard shortcut (Meta on Mac, Control on Windows/Linux)
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
 
     // Wait for fit finder modal
     const fitFinder = page.locator('[data-testid="fit-finder"]');
@@ -160,7 +161,7 @@ test.describe('Fit Finder', () => {
     await page.waitForTimeout(1000);
 
     // Open fit finder via keyboard shortcut
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
 
     // Wait for modal with specific test ID
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
@@ -201,7 +202,7 @@ Nice to have:
     await page.waitForTimeout(1000);
 
     // Open fit finder
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Simple job description
@@ -217,9 +218,13 @@ Nice to have:
     // Wait for results
     await page.waitForSelector('text=/skill|experience/i', { timeout: 30000 });
 
-    // Check that results include some content
-    const bodyText = await page.textContent('body');
-    expect(bodyText?.length).toBeGreaterThan(100);
+    const skills = page.getByTestId("matching-skills");
+    await expect(skills.getByRole("link")).toHaveCount(1);
+    await expect(skills.getByRole("link")).toHaveAttribute("href", "/projects/kiro-agent-workflows/");
+    await expect(skills).toContainText("Kubernetes");
+    await expect(page.getByTestId("connect-cta").getByRole("link")).toHaveAttribute(
+      "href", "mailto:brian@briananderson.xyz"
+    );
   });
 
   test('should handle maybe fit scenario', async ({ page }) => {
@@ -228,7 +233,7 @@ Nice to have:
     await page.waitForTimeout(1000);
 
     // Open fit finder
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Job with partial match (some relevant skills, some gaps)
@@ -265,7 +270,7 @@ Nice to have:
     await page.waitForTimeout(1000);
 
     // Open fit finder
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Completely unrelated job
@@ -298,7 +303,7 @@ Required:
     await page.waitForTimeout(1000);
 
     // Open fit finder
-    await page.keyboard.press('Meta+f');
+    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
 
     // Wait for modal
     const modal = page.locator('[data-testid="fit-finder"]');

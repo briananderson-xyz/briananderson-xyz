@@ -70,9 +70,10 @@ export function readProjectQuery(searchParams: URLSearchParams): {
   filters: ProjectFilters;
   compared: string[];
 } {
+  const variant = searchParams.get("v");
   return {
     filters: {
-      variant: searchParams.get("v") ?? "",
+      variant: PROJECT_VARIANTS.find((value) => value === variant) ?? "",
       skill: searchParams.get("skill") ?? "",
       outcome: searchParams.get("outcome") ?? "",
       type: searchParams.get("type") ?? ""

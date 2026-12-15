@@ -38,6 +38,7 @@ interface ProjectEntry {
   summary: string;
   tags: string[];
   skills?: string[];
+  contentExcerpt: string;
 }
 
 interface BlogEntry {
@@ -106,6 +107,11 @@ async function validateContentIndex(): Promise<void> {
 
   // Validate structure
   validateStructure(index);
+
+  const ordering = index.projects?.find((project) => project.slug === "gfs-ordering-platform");
+  if (!ordering?.contentExcerpt?.includes("2,920")) {
+    error("The project tool must include the published ordering platform outcome");
+  }
 
   // Validate skills
   validateSkills(index);

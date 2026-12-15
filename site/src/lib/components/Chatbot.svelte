@@ -7,7 +7,7 @@
   import Modal from "./Modal.svelte";
   import { getApiBase } from "$lib/utils/apiBase";
   import { describeApiError } from "$lib/utils/apiError";
-  import { buildChatRequest } from "$lib/utils/chatRequest";
+  import { buildChatRequest, fitsChatLimit } from "$lib/utils/chatRequest";
   import { fly } from "svelte/transition";
 
   const API_BASE = getApiBase();
@@ -81,15 +81,16 @@
   });
 
   async function handleSendMessage(content: string) {
-    if (!content.trim()) return;
+    if (isLoading || !content.trim() || !fitsChatLimit(content.trim())) return;
     const requestPayload = buildChatRequest(messages, content);
 
     // Optimistically render the current turn after snapshotting prior history.
     const userMessage: ChatMessage = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       role: "user",
       content: content.trim(),
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      excludeFromHistory: true
     };
     messages = [...messages, userMessage];
     suggestions = [];
@@ -106,11 +107,12 @@
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
+        if (!messages.some((item) => item.id === userMessage.id)) return;
         const info = describeApiError(response.status, body);
         messages = [
           ...messages,
           {
-            id: (Date.now() + 1).toString(),
+            id: crypto.randomUUID(),
             role: "system",
             content: info.message,
             timestamp: Date.now()
@@ -121,11 +123,19 @@
 
       const data = await response.json();
 
+      if (!messages.some((item) => item.id === userMessage.id)) return;
+      if (typeof data.response !== "string" || !data.response.trim())
+        throw new Error("Missing chat answer");
+      messages = messages.map((item) =>
+        item.id === userMessage.id ? { ...item, excludeFromHistory: !!data.blocked } : item
+      );
+
       // Add assistant message
       const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: crypto.randomUUID(),
         role: "assistant",
         content: data.response,
+        excludeFromHistory: !!data.blocked,
         timestamp: Date.now()
       };
       messages = [...messages, assistantMessage];
@@ -134,11 +144,12 @@
       // Trigger refocus after response
       focusTrigger++;
     } catch (error) {
+      if (!messages.some((item) => item.id === userMessage.id)) return;
       console.error("Chat error:", error);
 
       // Add error message
       const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: crypto.randomUUID(),
         role: "system",
         content: "Sorry, I encountered an error. Please try again.",
         timestamp: Date.now()
@@ -190,8 +201,7 @@
         <div class="text-center text-terminal-text/70 py-12">
           <p class="text-lg mb-4">👋 Hi! I'm Brian's AI assistant.</p>
           <p class="text-sm">
-            Ask me about Brian's experience, skills, projects, or paste a job description for a fit
-            analysis.
+            Ask about Brian’s experience, skills or projects. For a job description, use Fit Finder.
           </p>
           <div class="mt-6 flex flex-wrap justify-center gap-2">
             {#each STARTER_QUESTIONS as q (q)}

@@ -31,7 +31,7 @@ export function createApp(
     next();
   });
 
-  app.use(express.json({ limit: "64kb" }));
+  const parseJson = express.json({ limit: "64kb" });
 
   // Process-memory enforcement is per Cloud Run instance, not global. Keep a
   // shared Cloudflare edge limit as the service-wide enforcement layer.
@@ -64,6 +64,7 @@ export function createApp(
     "/",
     requireOriginVerify,
     apiLimiter,
+    parseJson,
     asyncHandler((req, res) => {
       const fn = process.env.FUNCTION_TARGET || "chat";
       return fn === "fitfinder" ? handleFitFinder(req, res) : handleChat(req, res);
@@ -77,15 +78,16 @@ export function createApp(
     })
   );
 
-  app.post("/chat", requireOriginVerify, apiLimiter, asyncHandler(handleChat));
+  app.post("/chat", requireOriginVerify, apiLimiter, parseJson, asyncHandler(handleChat));
   app.options("/chat", asyncHandler(handleChat));
-  app.post("/fit-finder", requireOriginVerify, apiLimiter, asyncHandler(handleFitFinder));
+  app.post("/fit-finder", requireOriginVerify, apiLimiter, parseJson, asyncHandler(handleFitFinder));
   app.options("/fit-finder", asyncHandler(handleFitFinder));
 
   app.post(
     "/mcp",
     requireOriginVerify,
     apiLimiter,
+    parseJson,
     asyncHandler(async (req, res) => {
       const server = createMcpServer();
       const transport = new StreamableHTTPServerTransport({

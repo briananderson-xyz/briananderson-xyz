@@ -22,12 +22,12 @@ describe("Trace One Answer architecture flow", () => {
     );
   });
 
-  it("names per-instance limiting, deterministic answers, CTA allowlisting, and sanitization", () => {
+  it("names per-instance limiting, deterministic answers, fixed contact links, and sanitization", () => {
     const text = JSON.stringify(architectureStages);
 
     expect(text).toMatch(/per Cloud Run instance/i);
     expect(text).toMatch(/deterministically/i);
-    expect(text).toMatch(/allowlists Fit Finder CTA links/i);
+    expect(text).toMatch(/fixed contact link/i);
     expect(text).toMatch(/sanitized in the browser/i);
   });
 });

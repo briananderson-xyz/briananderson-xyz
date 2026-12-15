@@ -5,18 +5,15 @@ jobTitles:
   - Full Stack Cloud Architect
   - AI Systems Engineer
 tagline: >
-  Hands-on builder focused on full-stack product development, agent workflows,
-  and modern cloud architecture from prototype through production.
-mission: Delivering elegant, high-performance digital products through Agentic AI, scalable systems, and a culture of quality and consistency.
+  At AWS I prototype AI applications with customers. At Kontour AI I’m building Station, a workspace where I can review a coding agent’s changes alongside the tests it ran.
 email: brian@briananderson.xyz
 location: Denver, CO
 summary: >
-  Shipped production software across mobile, web, and cloud for 15+ years: iOS apps,
-  high-concurrency e-commerce backends, and cloud-native platforms for Fortune 500 brands.
-  The through-line has always been automation: making build, test, and deploy reliable enough
-  to move fast without breaking things. Now applying that same delivery discipline to agentic
-  AI, where the real engineering work isn't the model but the tool orchestration, plugin
-  architecture, evaluation loops, and observability that make agents actually useful in production.
+  I build web, mobile and cloud applications. Over more than 15 years that’s included
+  iOS games, ordering systems and tools for other developers. At AWS I build prototypes
+  with customers. Outside work I started Kontour AI, where we’re building Station to
+  review code changes alongside the checks that ran. I also built CampFit, a Denver
+  camp directory that pairs AI extraction with human review.
 skills:
   Frontend & Mobile:
     - name: React
@@ -110,7 +107,7 @@ experience:
   - role: Senior Technical Principal
     company: Kin + Carta
     location: Denver, CO
-    description: Built CI/CD platform tooling at Discover Financial and developer infrastructure at Gordon Food Service.
+    description: Built CI/CD tooling for a bank and developer infrastructure for a food distributor.
     highlights:
       - text: "CI/CD Platform Engineering (Discover Financial): Built the integration layer for the Trident pipeline, a standardized CI/CD framework spanning 5,000+ applications. Defined Golden Paths and integration playbooks, implemented AWS integration via Kubernetes Operators, and established CD pipeline strategies (canary, blue/green). Resulted in a 90% reduction in deployment lead time."
         link: /projects/discover-trident/
