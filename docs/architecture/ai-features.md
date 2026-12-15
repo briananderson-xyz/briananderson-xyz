@@ -46,6 +46,13 @@ skill evidence. An unsupported positive assessment or an inconsistent score retu
 503. The contact address is fixed. Chat allows limited formatting and portfolio links without
 remote images. The configured model still requires behavioral evaluation on the deployed service.
 
+When Gemini rejects a request, the API returns HTTP 503. Cloud Run logs the operation and
+upstream HTTP status without the SDK exception, which can include private request data.
+The deployment check retries transient failures (`ai_busy`). For `ai_unavailable`, check the
+affected revision’s logs. Gemini HTTP 402 means the project needs a billing review in
+[AI Studio](https://aistudio.google.com/billing), even if Cloud Billing is enabled.
+Provider quota errors are separate from a visitor receiving HTTP 429 at the edge.
+
 The browser stores prior Chat turns in `sessionStorage`. The outgoing request contains the newest
 prompt once in `message`; `history` contains only earlier valid turns. Since that history is supplied
 by the client, the API never converts its assistant/model labels into Gemini `model` roles. It quotes

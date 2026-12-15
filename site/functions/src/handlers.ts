@@ -3,6 +3,7 @@
  * Shared by local Express development and Cloud Run.
  */
 import { z } from 'zod';
+import { logAiFailure, sendAiFailure } from './aiFailure.js';
 import { GoogleGenAI, Type } from '@google/genai';
 import { getSystemPrompt } from './systemPrompt.js';
 import { checkGuardrails, getRefusalMessage } from './guardrails.js';
@@ -385,7 +386,6 @@ Suggest exactly 3 natural follow-up questions the visitor is likely to ask next 
 			model: GEMINI_MODEL,
 			config: {
 				maxOutputTokens: 512,
-				temperature: 0.4,
 				responseMimeType: 'application/json',
 				// Force a bare array of strings; without a schema the model often
 				// wraps the list in an object (e.g. { questions: [...] }).
@@ -414,7 +414,7 @@ Suggest exactly 3 natural follow-up questions the visitor is likely to ask next 
 			.map((s) => s.trim())
 			.slice(0, 3);
 	} catch (error) {
-		console.error('Chat suggestion generation failed:', error);
+		logAiFailure('Chat suggestions', error);
 		return [];
 	}
 }
@@ -540,8 +540,7 @@ export async function handleChat(req: Request, res: Response): Promise<void> {
 			config: {
 				systemInstruction: getSystemPrompt(SITE_URL),
 				tools: contentTools ? [toolDeclarations] : undefined,
-				maxOutputTokens: 1000,
-				temperature: 0.2
+				maxOutputTokens: 1000
 			},
 			history: modelInput.history
 		});
@@ -597,8 +596,7 @@ export async function handleChat(req: Request, res: Response): Promise<void> {
 			suggestions
 		});
 	} catch (error) {
-		console.error('Chat error:', error);
-		res.status(500).json({ error: 'Internal server error' });
+		sendAiFailure(res, 'Chat', error);
 	}
 }
 
@@ -754,8 +752,7 @@ FIT LEVELS:
 			config: {
 				systemInstruction: instructions,
 				tools: [fitFinderTools],
-				maxOutputTokens: 2000,
-				temperature: 0
+				maxOutputTokens: 2000
 			}
 		});
 		let result = await chat.sendMessage({ message: JSON.stringify({ jobDescription }) });
@@ -823,8 +820,7 @@ FIT LEVELS:
 			analysis
 		});
 	} catch (error) {
-		console.error('Fit finder error:', error);
-		res.status(500).json({ error: 'Internal server error' });
+		sendAiFailure(res, 'Fit Finder', error);
 	}
 }
 

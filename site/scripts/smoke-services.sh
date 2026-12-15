@@ -28,9 +28,34 @@ check_service() {
     echo "::warning::$service is intentionally disabled. Model behavior remains unverified."
     return
   fi
-  curl -sS --fail --max-time 125 --retry 4 --retry-all-errors --retry-delay 5 \
-    --header 'Content-Type: application/json' --data "$3" -o "$body" "$url"
-  jq -e "$4" "$body" >/dev/null
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    status=$(curl -sS --max-time 125 --header 'Content-Type: application/json' \
+      --data "$3" -o "$body" -w '%{http_code}' "$url") || status=000
+    if [[ "$status" == 200 ]]; then
+      jq -e "$4" "$body" >/dev/null 2>&1 || {
+        echo "$service returned an unexpected response" >&2
+        return 1
+      }
+      return
+    fi
+    # A rejected model request (e.g. exhausted prepaid credits) needs operator
+    # action. Never print provider details or the response body in CI.
+    if [[ "$status" == 503 ]] && jq -e '.code == "ai_unavailable"' "$body" >/dev/null 2>&1; then
+      echo "$service model request rejected. Check the Gemini HTTP status in Cloud Run logs." >&2
+      return 1
+    fi
+    case "$status" in
+      000|408|429|5??)
+        if [[ "$attempt" -lt 5 ]]; then
+          sleep 5
+          continue
+        fi
+        ;;
+    esac
+    echo "$service smoke failed (HTTP $status)" >&2
+    return 1
+  done
 }
 
 check_service chat chat '{"message":"ping"}' '.response | type == "string" and length > 0'
