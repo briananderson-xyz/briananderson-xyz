@@ -91,6 +91,7 @@ jobs:
           service_account: ${{ secrets.GCP_WIF_PROD_SA_EMAIL }}
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
       - name: Confirm registry digest and capture current production images
+        id: release
         env:
           IMAGE_REF: ${{ needs.preflight.outputs.image_ref }}
           SOURCE_SHA: ${{ needs.preflight.outputs.source_sha }}
@@ -113,6 +114,10 @@ jobs:
             echo "Full source SHA tag digest does not match image_ref" >&2
             exit 1
           }
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          RUNTIME_IMAGE=$(node site/scripts/resolve-cloud-run-image.mjs "$IMAGE_REF")
+          echo "runtime_image=$RUNTIME_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "Release $IMAGE_REF resolves to $RUNTIME_IMAGE for Cloud Run" >> "$GITHUB_STEP_SUMMARY"
           current_image() {
             local service="$1"
             local revision
@@ -129,7 +134,7 @@ jobs:
       - name: Deploy production services by digest
         id: deploy
         env:
-          IMAGE_REF: ${{ needs.preflight.outputs.image_ref }}
+          IMAGE_REF: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
           PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
         run: |
@@ -155,7 +160,7 @@ jobs:
       - name: Verify production services
         id: verify
         env:
-          EXPECTED_IMAGE: ${{ needs.preflight.outputs.image_ref }}
+          EXPECTED_IMAGE: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
         run: |
           set -euo pipefail

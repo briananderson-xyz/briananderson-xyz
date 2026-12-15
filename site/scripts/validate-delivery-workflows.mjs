@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yaml from "js-yaml";
+import assert from "node:assert/strict";
+import { resolveCloudRunImage } from "./resolve-cloud-run-image.mjs";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = resolve(siteRoot, "..");
@@ -119,7 +121,8 @@ for (const service of ["chat", "fitfinder"]) {
   const name = service + "_disabled";
   expect(
     devServices?.outputs?.[name] === "${{ steps.smoke.outputs." + name + " }}" &&
-      devSite?.env?.[name.toUpperCase()] === "${{ needs.deploy-functions-dev.outputs." + name + " }}",
+      devSite?.env?.[name.toUpperCase()] ===
+        "${{ needs.deploy-functions-dev.outputs." + name + " }}",
     "Only a verified service shutdown may opt out of dev model checks"
   );
 }
@@ -268,12 +271,26 @@ const tagResolutionIndex = production.source.indexOf(
 const provenanceComparisonIndex = production.source.indexOf(
   '[ "$TAG_DIGEST" = "$EXPECTED_DIGEST" ]'
 );
+const resolverCommand = 'node site/scripts/resolve-cloud-run-image.mjs "$IMAGE_REF"';
+const runtimeImage = "${{ steps.release.outputs.runtime_image }}";
+for (const job of [devServices, production.workflow.jobs?.["deploy-production"]]) {
+  const step = (id) => job?.steps?.find((entry) => entry.id === id);
+  expect(
+    step("release")?.run?.includes(resolverCommand) &&
+      step("deploy")?.env?.IMAGE_REF === runtimeImage &&
+      step("verify")?.env?.EXPECTED_IMAGE === runtimeImage &&
+      step("verify")?.run?.includes('"$EXPECTED_IMAGE"'),
+    "Deploy and verify the same platform manifest resolved from the immutable release"
+  );
+}
+const resolutionIndex = production.source.indexOf(resolverCommand);
 const cloudRunReadIndex = production.source.indexOf("gcloud run services describe");
 const staticMutationIndex = production.source.indexOf("gcloud storage rsync");
 expect(
   tagResolutionIndex >= 0 &&
     provenanceComparisonIndex > tagResolutionIndex &&
-    cloudRunReadIndex > provenanceComparisonIndex &&
+    resolutionIndex > provenanceComparisonIndex &&
+    cloudRunReadIndex > resolutionIndex &&
     staticMutationIndex > provenanceComparisonIndex,
   "source-tag provenance must fail closed before Cloud Run reads or static-site mutation"
 );
@@ -283,6 +300,45 @@ expect(
 const fixtureSha = "a".repeat(40);
 const fixtureDigest = `sha256:${"b".repeat(64)}`;
 const fixtureImage = `us-central1-docker.pkg.dev/example/site-functions/api@${fixtureDigest}`;
+// Buildx provenance can make the top-level digest an index even for one target.
+const imageType = "application/vnd.oci.image.manifest.v1+json";
+const linux = {
+  platform: { os: "linux", architecture: "amd64" },
+  mediaType: imageType,
+  digest: "sha256:" + "c".repeat(64)
+};
+const attestation = {
+  ...linux,
+  annotations: { "vnd.docker.reference.type": "attestation-manifest" },
+  platform: { os: "unknown", architecture: "unknown" },
+  digest: "sha256:" + "d".repeat(64)
+};
+const arm = { ...linux, platform: { os: "linux", architecture: "arm64" } };
+const resolveIndex = (manifests) =>
+  resolveCloudRunImage(fixtureImage, (ref) => {
+    assert.equal(ref, fixtureImage);
+    return { schemaVersion: 2, mediaType: "application/vnd.oci.image.index.v1+json", manifests };
+  });
+assert.equal(
+  resolveIndex([attestation, arm, linux]),
+  fixtureImage.replace(fixtureDigest, linux.digest)
+);
+assert.equal(
+  resolveCloudRunImage(fixtureImage, () => ({ schemaVersion: 2, mediaType: imageType })),
+  fixtureImage
+);
+assert.throws(() => resolveCloudRunImage("example:latest", () => null), /immutable/);
+for (const bad of [
+  [arm],
+  [attestation],
+  [linux, linux],
+  [{ ...linux, digest: "bad" }],
+  [{ ...attestation, platform: linux.platform }],
+  [{ ...linux, mediaType: "unknown" }]
+]) {
+  assert.throws(() => resolveIndex(bad), /exactly one/);
+}
+
 expect(
   acceptsProductionBinding({
     sourceSha: fixtureSha,
