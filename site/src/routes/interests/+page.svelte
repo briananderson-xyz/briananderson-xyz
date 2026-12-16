@@ -189,7 +189,7 @@
                         </span>
                       </div>
                       <div
-                        class="text-xs font-mono text-skin-muted mb-2 group-hover:text-skin-accent/70 transition-colors"
+                        class="text-xs font-mono text-skin-muted mb-2 group-hover:text-skin-accent transition-colors"
                       >
                         {creator.handle} ↗
                       </div>

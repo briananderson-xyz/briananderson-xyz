@@ -87,7 +87,7 @@
 <div class="max-w-6xl mx-auto mb-8 print:hidden">
     <div class="flex justify-end">
         <button
-            class="px-4 py-2 bg-skin-accent text-skin-accent-contrast text-sm font-bold uppercase tracking-wider hover:opacity-90 transition-opacity rounded-md"
+            class="px-4 py-2 bg-skin-accent text-skin-accent-contrast text-sm font-bold uppercase tracking-wider hover:shadow-md transition-shadow rounded-md"
             onclick={() => window.print()}
         >
             Print / Save as PDF

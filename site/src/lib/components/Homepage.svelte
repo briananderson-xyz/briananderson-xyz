@@ -115,7 +115,7 @@
               <div class="flex flex-wrap gap-2 mt-2">
                 <Button
                   href={generatedLinks.resume}
-                  class="bg-terminal-green text-terminal-black border-terminal-green hover:bg-terminal-green/90 shadow-[0_0_10px_rgba(var(--color-terminal-accent),0.3)]"
+                  class="bg-terminal-green text-terminal-black border-terminal-green shadow-[0_0_10px_rgba(var(--color-terminal-accent),0.3)]"
                   >View résumé</Button
                 >
                 <Button

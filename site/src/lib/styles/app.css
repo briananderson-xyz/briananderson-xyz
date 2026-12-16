@@ -19,7 +19,7 @@
     --color-status-warning-contrast: 255, 255, 255;
     --color-status-error: 185, 28, 28; /* red-700 */
     --color-status-error-contrast: 255, 255, 255;
-    --color-terminal-accent: 21, 128, 61; /* green-700 — readable on white bg */
+    --color-terminal-accent: 22, 101, 52; /* green-800 stays readable on tinted controls */
     --color-terminal-black: 255, 255, 255; /* white — Mac terminal default */
     --color-terminal-dark: 243, 244, 246; /* gray-100 — secondary bg */
     --color-terminal-text: 39, 39, 42; /* zinc-800 — body text */

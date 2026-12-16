@@ -80,7 +80,7 @@
           <button
             type="button"
             aria-pressed={activeState === option.value}
-            class="rounded border px-3 py-2 font-mono text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent"
+            class="rounded border px-3 py-2 font-mono text-xs hover:border-skin-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent"
             class:border-skin-accent={activeState === option.value}
             class:bg-skin-accent={activeState === option.value}
             class:text-skin-accent-contrast={activeState === option.value}

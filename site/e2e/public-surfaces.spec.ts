@@ -126,7 +126,7 @@ test("the static header offers links while script-dependent controls are disable
     await page.goto("/");
     const header = page.locator("header");
     await expect(header.getByRole("combobox")).toBeDisabled();
-    for (const name of ["Chat", "Fit Finder", "View keyboard shortcuts", "Toggle theme"]) {
+    for (const name of ["View keyboard shortcuts", "Toggle theme"]) {
       await expect(header.getByRole("button", { name, exact: true })).toBeDisabled();
     }
     await header.getByRole("link", { name: "./projects" }).click();

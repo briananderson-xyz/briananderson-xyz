@@ -207,7 +207,7 @@
             {#each STARTER_QUESTIONS as q (q)}
               <button
                 onclick={() => handleSendMessage(q)}
-                class="text-xs text-terminal-green/90 border border-terminal-green/40 rounded-full px-3 py-1.5 hover:bg-terminal-green/10 active:bg-terminal-green/20 transition-colors"
+                class="text-xs text-terminal-green border border-terminal-green/40 rounded-full px-3 py-1.5 hover:bg-terminal-green/10 active:bg-terminal-green/20 transition-colors"
               >
                 {q}
               </button>
@@ -235,7 +235,7 @@
             <button
               onclick={() => handleSendMessage(q)}
               in:fly={{ y: 8, duration: 200 }}
-              class="text-xs text-left text-terminal-green/90 border border-terminal-green/40 rounded-full px-3 py-1.5 hover:bg-terminal-green/10 active:bg-terminal-green/20 transition-colors"
+              class="text-xs text-left text-terminal-green border border-terminal-green/40 rounded-full px-3 py-1.5 hover:bg-terminal-green/10 active:bg-terminal-green/20 transition-colors"
             >
               {q}
             </button>
