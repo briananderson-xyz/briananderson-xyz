@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Lightbox from "$lib/components/Lightbox.svelte";
   import type { ContentMetadata } from "$lib/utils/content-loader";
   import type { Snippet } from "svelte";
   import { titleTransitionName } from "$lib/utils/transitionName";
@@ -16,18 +15,6 @@
   // name. (PostLayout is rendered by mdsvex without route context, so the
   // title is the only key both sides share.)
   const titleVt = $derived(titleTransitionName(metadata.title));
-
-  let lightboxOpen = $state(false);
-
-  function openLightbox() {
-    if (metadata.featuredImage) {
-      lightboxOpen = true;
-    }
-  }
-
-  function closeLightbox() {
-    lightboxOpen = false;
-  }
 
   function displayDate(value: string): string {
     return new Intl.DateTimeFormat("en-US", {
@@ -91,9 +78,11 @@
 
   {#if metadata.featuredImage}
     <div class="mb-10 not-prose">
-      <button
-        onclick={openLightbox}
-        class="cursor-pointer group max-w-full"
+      <a
+        href={metadata.featuredImage}
+        data-gallery-preview
+        data-sveltekit-reload
+        class="inline-block cursor-pointer group max-w-full"
         aria-label="View full size: {metadata.featuredImageAlt || metadata.title}"
       >
         <img
@@ -101,7 +90,7 @@
           alt={metadata.featuredImageAlt || metadata.title}
           class="max-h-[30vh] max-w-full rounded-lg border border-skin-border shadow-lg group-hover:border-skin-accent transition-colors"
         />
-      </button>
+      </a>
       {#if metadata.featuredImageCaption}
         <p class="text-sm text-skin-muted font-mono mt-2">
           {metadata.featuredImageCaption}
@@ -116,12 +105,3 @@
     {@render children()}
   </div>
 </article>
-
-{#if lightboxOpen && metadata.featuredImage}
-  <Lightbox
-    images={[metadata.featuredImage]}
-    imageAlts={[metadata.featuredImageAlt || metadata.title]}
-    currentIndex={0}
-    onClose={closeLightbox}
-  />
-{/if}

@@ -51,12 +51,13 @@ pnpm test
 ## Delivery
 
 GitHub Actions build and validate with Node 22, authenticate to Google Cloud through Workload Identity
-Federation, deploy the static output to GCS, and deploy a non-root container to Cloud Run. Production
-deployment is an explicit workflow input.
+Federation, deploy the static output to GCS, and deploy a non-root container to Cloud Run. Main
+deploys to dev. The manual **Deploy Production** workflow accepts `CHECK_PRODUCTION` for a read-only
+rehearsal or `DEPLOY_PRODUCTION` to publish. See [release verification and recovery](docs/architecture/ai-features.md#production-releases-and-recovery).
 
 Terraform uses separate read-only planning and privileged apply identities. Pull-request plans are
 review evidence only. A main-branch infrastructure run checks out the exact triggering SHA, creates a
-new saved plan from that revision, and applies the same plan behind the protected `production`
+new saved plan from that revision, and applies the same plan behind the protected `terraform-apply`
 environment.
 
 Live Cloudflare headers/rate rules, GitHub environment reviewers, WIF bindings, secrets, analytics

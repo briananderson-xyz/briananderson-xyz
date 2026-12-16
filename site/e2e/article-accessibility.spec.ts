@@ -84,6 +84,44 @@ test.describe("article accessibility", () => {
     await expect(opener).toBeFocused();
   });
 
+  test("featured images still open after navigating between projects", async ({ page }) => {
+    await page.goto("/projects/kontour/");
+    await expect(page.locator("article h1")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => {
+      document.documentElement.dataset.navigationTest = "same-document";
+    });
+    await page.locator('article a[href="/projects/station/"]').first().click();
+    await expect(page).toHaveURL(/\/projects\/station\/$/);
+    await expect(page.locator("html")).toHaveAttribute("data-navigation-test", "same-document");
+    const trigger = page.getByRole("button", { name: /View full size:/ });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Image lightbox" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.press("Enter");
+    await expect(dialog).toBeVisible();
+  });
+
+  test("the featured image links to the full-size file without JavaScript", async ({
+    browser,
+    baseURL
+  }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+    try {
+      await page.goto("/projects/fairview-childrens-center/");
+      const link = page.getByRole("link", { name: /View full size:/ });
+      const image = await link.locator("img").getAttribute("src");
+      await expect(link).toHaveAttribute("href", image!);
+      await link.press("Enter");
+      await expect(page).toHaveURL(new URL(image!, baseURL!).href);
+    } finally {
+      await page.close();
+    }
+  });
+
   test("featured images open by keyboard and the lightbox restores meaningful focus", async ({
     page
   }) => {

@@ -2,11 +2,15 @@ name: Deploy Production
 
 permissions: {}
 
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: "Type DEPLOY_PRODUCTION to confirm the protected production deployment"
+        description: "CHECK_PRODUCTION for a read-only rehearsal, DEPLOY_PRODUCTION to publish"
         required: true
         type: string
       source_sha:
@@ -35,7 +39,8 @@ jobs:
           IMAGE_REF: ${{ inputs.image_ref }}
         run: |
           set -euo pipefail
-          [ "$CONFIRMATION" = "DEPLOY_PRODUCTION" ] || { echo "Confirmation did not match" >&2; exit 1; }
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_SHA" == "$SOURCE_SHA" ]] || exit 1
+          [[ "$CONFIRMATION" == "CHECK_PRODUCTION" || "$CONFIRMATION" == "DEPLOY_PRODUCTION" ]] || { echo "Confirmation did not match" >&2; exit 1; }
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "source_sha must be an exact commit SHA" >&2; exit 1; }
           [[ "$IMAGE_REF" =~ ^[^[:space:]]+-docker\.pkg\.dev/[^[:space:]]+@sha256:[0-9a-f]{64}$ ]] || {
             echo "image_ref must be a fully qualified immutable Artifact Registry digest" >&2
@@ -59,6 +64,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: preflight
     environment: prod
+    env:
+      CONFIRMATION: ${{ inputs.confirmation }}
     permissions:
       contents: read
       id-token: write
@@ -84,7 +91,10 @@ jobs:
           PUBLIC_ENV: prod
           PUBLIC_POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY }}
           PUBLIC_POSTHOG_HOST: ${{ secrets.PUBLIC_POSTHOG_HOST }}
-        run: pnpm run build
+        run: |
+          pnpm run build
+          pnpm run test:security-policy
+          pnpm run test:content-index
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WIF_PROD_PROVIDER }}
@@ -131,8 +141,30 @@ jobs:
           done
           echo "PREVIOUS_CHAT_IMAGE=$PREVIOUS_CHAT_IMAGE" >> "$GITHUB_ENV"
           echo "PREVIOUS_FIT_IMAGE=$PREVIOUS_FIT_IMAGE" >> "$GITHUB_ENV"
+      - name: Capture previous public static files
+        id: snapshot
+        working-directory: site
+        run: bash scripts/production-static.sh snapshot
+      - name: Rehearse recovery and verify the existing site without writing to production
+        if: inputs.confirmation == 'CHECK_PRODUCTION'
+        working-directory: site
+        run: |
+          bash scripts/production-static.sh unpack
+          node scripts/verify-release.mjs prod restored
+      - name: Retain the previous public site for recovery if the runner is interrupted
+        id: backup
+        if: inputs.confirmation == 'DEPLOY_PRODUCTION'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: previous-public-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/previous-site.tar.gz
+            ${{ runner.temp }}/previous-site.sha256
+          if-no-files-found: error
+          retention-days: 7
       - name: Deploy production services by digest
         id: deploy
+        if: inputs.confirmation == 'DEPLOY_PRODUCTION' && steps.backup.outcome == 'success'
         env:
           IMAGE_REF: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
@@ -159,6 +191,7 @@ jobs:
           deploy_service fitfinder fitfinder
       - name: Verify production services
         id: verify
+        if: steps.deploy.outcome == 'success'
         env:
           EXPECTED_IMAGE: ${{ steps.release.outputs.runtime_image }}
           REGION: ${{ vars.GCP_REGION }}
@@ -174,33 +207,49 @@ jobs:
             [ "$(deployed_image "$service")" = "$EXPECTED_IMAGE" ] || { echo "$service digest mismatch" >&2; exit 1; }
           done
           bash site/scripts/smoke-services.sh prod
-      - name: Roll back production services to captured digests
-        if: failure() && (steps.deploy.outcome == 'failure' || steps.verify.outcome == 'failure')
+      - name: Publish production static site
+        id: publish
+        if: steps.verify.outcome == 'success'
+        working-directory: site
+        run: bash scripts/production-static.sh publish
+      - name: Verify deployed pages, release version, content index and headers
+        id: live
+        if: steps.publish.outcome == 'success'
+        working-directory: site
+        run: |
+          node scripts/verify-release.mjs prod
+          node scripts/check-live-headers.mjs https://briananderson.xyz
+      - name: Check production API and AI behavior
+        id: behavior
+        if: steps.live.outcome == 'success' && (steps.verify.outputs.chat_disabled != 'true' || steps.verify.outputs.fitfinder_disabled != 'true')
+        working-directory: site
+        timeout-minutes: 10
+        env:
+          CHAT_DISABLED: ${{ steps.verify.outputs.chat_disabled }}
+          FITFINDER_DISABLED: ${{ steps.verify.outputs.fitfinder_disabled }}
+          SITE_URL: https://api.briananderson.xyz
+          SMOKE_TEST: "true"
+          AI_EVAL_BASE_URL: https://api.briananderson.xyz
+          AI_EVAL_MIN_PASS_RATE: "1.00"
+        run: |
+          pnpm run test:api
+          pnpm run test:ai:evals:smoke
+      - name: Restore previous site after a failed or interrupted publication
+        id: restore
+        if: (failure() || cancelled()) && steps.backup.outcome == 'success' && contains(fromJSON('["success","failure","cancelled"]'), steps.publish.outcome)
+        working-directory: site
+        run: bash scripts/production-static.sh restore
+      - name: Roll back both production services even if static recovery failed
+        if: (failure() || cancelled()) && steps.backup.outcome == 'success' && contains(fromJSON('["success","failure","cancelled"]'), steps.deploy.outcome)
         env:
           REGION: ${{ vars.GCP_REGION }}
         run: |
           set -euo pipefail
-          gcloud run deploy chat --image "$PREVIOUS_CHAT_IMAGE" --region "$REGION" --platform managed --quiet
-          gcloud run deploy fitfinder --image "$PREVIOUS_FIT_IMAGE" --region "$REGION" --platform managed --quiet
-          echo "Production services restored to their captured immutable digests" >&2
-          exit 1
-      - name: Upload production static site
-        if: steps.verify.outcome == 'success'
-        run: |
-          set -euo pipefail
-          gcloud storage rsync site/build/_app/immutable gs://briananderson.xyz/_app/immutable --recursive --cache-control="public, max-age=31536000, immutable"
-          if compgen -G "site/build/content-index.*.json" >/dev/null; then
-            gcloud storage cp site/build/content-index.*.json gs://briananderson.xyz/ --cache-control="public, max-age=31536000, immutable"
-          fi
-          if [ -f site/build/content-index-latest.json ]; then
-            gcloud storage cp site/build/content-index-latest.json gs://briananderson.xyz/ --cache-control="public, max-age=60, must-revalidate"
-          fi
-          if [ -f site/build/content-index.json ]; then
-            gcloud storage cp site/build/content-index.json gs://briananderson.xyz/ --cache-control="public, max-age=300, must-revalidate"
-          fi
-          gcloud storage rsync site/build/ gs://briananderson.xyz/ --recursive --delete-unmatched-destination-objects \
-            --exclude='^(_app/immutable/|content-index(-latest|\.[0-9a-f]+)?\.json$)' \
-            --cache-control="public, max-age=3600, must-revalidate"
-      - name: Report live browser security headers
-        continue-on-error: true
-        run: node site/scripts/check-live-headers.mjs https://briananderson.xyz
+          failed=0
+          gcloud run deploy chat --image "$PREVIOUS_CHAT_IMAGE" --region "$REGION" --platform managed --quiet || failed=1
+          gcloud run deploy fitfinder --image "$PREVIOUS_FIT_IMAGE" --region "$REGION" --platform managed --quiet || failed=1
+          exit "$failed"
+      - name: Verify the restored public site
+        if: always() && steps.restore.outcome == 'success'
+        working-directory: site
+        run: node scripts/verify-release.mjs prod restored
