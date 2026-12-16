@@ -20,6 +20,24 @@ test.describe("article accessibility", () => {
     await expect(page.getByTestId("article-published-date")).toHaveText("[PUBLISHED] Jul 9, 2026");
   });
 
+  test("the migration essay distinguishes the engagement from publication", async ({ page }) => {
+    await page.goto("/blog/");
+    const migration = page.getByRole("link", { name: /How four people moved 14 applications/ });
+    await expect(migration.getByTestId("work-date")).toContainText("March – September 2024");
+    await expect(migration.getByTestId("post-chronology")).toContainText("Published Dec 16, 2026");
+    await migration.click();
+    await expect(page.getByTestId("article-work-date")).toContainText("March – September 2024");
+    await expect(page.getByTestId("article-published-date")).toContainText("Dec 16, 2026");
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const post = scripts
+      .flatMap((script) => JSON.parse(script))
+      .find((item) => item["@type"] === "BlogPosting");
+    expect(post).toMatchObject({
+      datePublished: "2026-12-16",
+      temporalCoverage: "March – September 2024"
+    });
+  });
+
   for (const viewport of mobileViewports) {
     test(`long-form content does not overflow at ${viewport.width}px`, async ({ page }) => {
       await page.setViewportSize(viewport);
