@@ -7,6 +7,33 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { verifyRelease } from "./verify-release.mjs";
 
+test("the Node mirror and Docker Hub fallback use the Dockerfile digest", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "node-image-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const script = fileURLToPath(new URL("./select-node-image.sh", import.meta.url));
+  const digest = "sha256:" + "a".repeat(64);
+  const pinned = "node:22.23.1-slim@" + digest;
+  const mirror = "mirror.gcr.io/library/node@" + digest;
+  await writeFile(join(dir, "Dockerfile"), "ARG NODE_IMAGE=" + pinned + "\n");
+  await writeFile(
+    join(dir, "docker"),
+    `#!/bin/sh
+echo "pull output"
+[ "$*" = "pull --platform linux/amd64 ${mirror}" ] && [ "$AVAILABLE" = yes ]`,
+    { mode: 0o700 }
+  );
+  const select = (available) =>
+    spawnSync("bash", [script], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { PATH: dir + ":" + process.env.PATH, AVAILABLE: available }
+    });
+  assert.equal(select("yes").stdout.trim(), mirror);
+  assert.equal(select("no").stdout.trim(), pinned);
+  await writeFile(join(dir, "Dockerfile"), "ARG NODE_IMAGE=node:latest\n");
+  assert.equal(select("yes").status, 1);
+});
+
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "release-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
