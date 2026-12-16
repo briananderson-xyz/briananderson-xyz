@@ -273,7 +273,7 @@ tests:
           const projects = [
             /\bstation\b/, /\bcampfit\b/, /\bboo\b/, /\bmqtt[- ]recorder\b/, /\btax[- ]workspace\b/,
             /\bstallion\b/, /\bkiro\b/, /\btrident\b|\bgolden paths?\b/, /cloud enablement|\bicds\b/,
-            /ordering platform|e-commerce ordering/, /\bfairview\b/, /fill in my blank/, /\bproveit\b/,
+            /credit card applications to openshift/, /ordering platform|e-commerce ordering/, /\bfairview\b/, /fill in my blank/, /\bproveit\b/,
             /\bkontour console\b|\bconsole: finding the check/,
             /\bkontour survey\b|\bsurvey: reviewing a field/,
             /\bkontour surface\b|\bsurface: when does a verified fact/,

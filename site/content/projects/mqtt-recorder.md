@@ -1,14 +1,15 @@
 ---
 title: "mqtt-recorder: Record, Replay, and Mirror MQTT"
 date: 2026-02-13
-updated: 2026-12-15
+updated: 2026-12-16
 projectDate: 2026-02-09
 period: "2026"
-summary: "A generic Rust MQTT recorder, passthrough, and replay tool with a CLI and basic TUI, first used to keep local ProveIT demo work moving when remote streams were unavailable."
+summary: "A generic MQTT recorder in Rust. I built it so I could keep working on a dashboard when the remote data disappeared."
 tags: ["Rust", "SystemsEngineering", "IoT", "Builder", "SideProject", "OpenSource"]
 keywords: ["mqtt", "mqtt-recorder", "rust", "iot", "message-broker", "record-replay", "tui"]
 outcome: "Systems reliability"
 projectType: "Open-source tool"
+skills: ["rust"]
 showTableOfContents: true
 links:
   - label: "GitHub Repository"
@@ -25,25 +26,21 @@ links:
     type: "github"
 ---
 
-## The Goal
+The three simulated factory streams we used for [ProveIT](/projects/proveit-industrial-ai/)
+went offline. My [EdgeMind dashboard](https://github.com/briananderson1222/EdgeMind)
+was still running locally, with nothing to display.
 
-The motivating use case came from the [ProveIT demonstration](/projects/proveit-industrial-ai/). We had
-realistic Unified Namespace data for three simulated factory scenarios, but the remote streams went
-offline. I needed to keep developing against my local
-[EdgeMind](https://github.com/briananderson1222/EdgeMind) dashboard, so I built a way to record the
-streams when available, pass them through, and replay them later. That was demonstration continuity,
-not access to live production factories. I kept the tool generic: it accepts arbitrary MQTT inputs and
-does not depend on ProveIT, EdgeMind, or a particular topic hierarchy.
+I used AI to help me build my first Rust tool. When the feeds were available, I could
+record them to CSV while mirroring the messages to a local broker. Later I could play
+the same slice back at its original pace. The dashboard stayed connected to the same
+address either way.
 
-## What I Built
+## Did the message arrive?
 
-- **Four operating modes:** record broker traffic to CSV, replay it with timing preserved (optionally looping), mirror an external broker into an embedded one in real time, and run a standalone embedded broker on its own.
-- **An interactive TUI:** a real-time terminal dashboard to drive recording, mirroring, and playback, with a live audit log annotated by area and severity.
-- **Correctness under messy inputs:** automatic binary detection with base64 encoding for safe CSV storage, plus CSV validation and repair for files that got corrupted.
-- **Protocol and transport depth:** MQTT v3.1.1 and v5 support (v5 by default), TLS with certificate authentication, wildcard and file-driven topic filtering, periodic health-check monitoring, and a verify mode that independently compares source messages against the embedded broker's output.
+Watching the charts move was encouraging. I also wanted to check individual messages.
+I added a second subscriber to the embedded broker and compared what it received
+with the topics and payloads I’d sent. The summary shows missing and unexpected
+messages alongside the matches.
 
-## Checking the replay
-
-This was my first time building a Rust tool with AI assistance. Having the dashboard light up
-was a useful first check. To check the messages themselves, I added a verify mode that compares
-the source stream with the embedded broker’s output.
+The recorder accepts arbitrary MQTT inputs. The [build story](/blog/building-an-mqtt-dvr-in-rust/)
+explains where a binary payload can still change on its way through replay.

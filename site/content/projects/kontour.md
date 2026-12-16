@@ -1,9 +1,9 @@
 ---
 title: "Kontour AI"
 date: 2026-04-24
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
-summary: "I started Kontour AI to build tools for reviewing work done with agents. Station brings code, conversations and checks together. Fieldwork takes on documents."
+summary: "My solo open-source work on reviewing AI output, from the code behind a passing test in Station to the source of a pickup time in CampFit."
 tags: ["AgenticAI", "DataProvenance", "DeveloperTooling", "Trust", "Builder", "OpenSource"]
 keywords:
   [
@@ -35,8 +35,23 @@ I started [Kontour AI](https://kontourai.io/) because I wanted better answers to
 I kept asking while working with AI. Which version of the code did the tests run against?
 Where did that value come from?
 
-The first usually comes up in a pull request. The second can come up while planning summer
-camp. They’ve led to rather different products.
+I’m the sole developer behind Kontour. I work on it outside my job at AWS.
+Two places to see what I’ve built are [CampFit](https://camp.fit/), where families
+plan a summer, and [Station Nightly](https://station.kontourai.io/), where I review code.
+
+## Can I count on pickup at five?
+
+[CampFit](/projects/campfit/) started with my spreadsheet of Denver summer camps.
+A provider might list hours for two age groups on the same page. Assigning the later
+pickup to the wrong group could leave a parent two hours short.
+
+I use Traverse to extract proposed values for each session. [Survey](/projects/kontour-survey/)
+keeps the reviewer’s decision with the source passage. [Surface](/projects/kontour-surface/)
+lets CampFit check whether the evidence for those hours still holds when a page changes.
+
+[Directory](https://github.com/kontourai/directory) compares the time windows.
+CampFit supplies the rules about ages and grades. The same scheduling code can
+find a week that works for two families without knowing what a third grader is.
 
 ## Reviewing a code change
 
@@ -59,22 +74,18 @@ passage. A reviewer can resolve the conflict or leave it open. When an amendment
 next round highlights changes and keeps the earlier review intact. You can try that example
 offline without a model account.
 
-## Where the pieces meet
+In the [revised brief](https://github.com/kontourai/fieldwork/blob/main/examples/vendor-obligations/source-revised.txt),
+the vendor confirms April 1. The notice period also changes from 45 days to 60.
+If I checked only the date I was worried about, I’d leave a reminder on the calendar
+15 days too late.
 
-I use [CampFit](/projects/campfit/) to compare Denver summer camps. A date on a camp page could
-mean registration opens, a session starts or a deposit is due. I need the original sentence.
-My [tax workspace](/projects/tax-workspace/) has a similar problem with numbers on forms.
+## Other pieces of the project
 
-[Directory](https://github.com/kontourai/directory) grew out of the scheduling side of this
-problem. It can find dates that work for everyone in a group. CampFit still has to decide
-whether a particular child qualifies for a session and whether the pickup time works.
-
-The other tools cover different parts of the review process.
-
-- **Which source supports this field?** [Survey](/projects/kontour-survey/) records the alternatives and the reviewer’s decision. [Surface](/projects/kontour-surface/) checks whether that support still holds.
-- **What should run before a merge?** [Veritas](/projects/kontour-veritas/) finds the repository rules that apply to the change.
-- **Where did the work stop?** [Flow](/projects/kontour-flow/) records progress and [Flow Agents](/projects/kontour-flow-agents/) brings the process into coding assistants.
-- **What needs my attention?** [Console](/projects/kontour-console/) brings reports from several tools into one view.
+I’ve also built tools for the parts of a code review that span more than one session.
+[Flow](/projects/kontour-flow/) keeps a record of unfinished work.
+[Flow Agents](/projects/kontour-flow-agents/) makes it available to coding assistants.
+[Veritas](/projects/kontour-veritas/) checks which rules apply to a diff, and
+[Console](/projects/kontour-console/) collects reports from the tools.
 
 The [public repositories](https://github.com/kontourai) include the implementation, examples
 and instructions for running each tool on its own.

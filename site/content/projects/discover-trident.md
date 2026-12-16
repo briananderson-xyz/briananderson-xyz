@@ -1,7 +1,7 @@
 ---
 title: "Trident Pipeline & Golden Paths"
 date: 2021-01-01
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2021 – 2024"
 summary: "I led integration work on a bank’s shared deployment pipeline. Teams with different application stacks could use the same approved process to deploy to Kubernetes."
 tags: ["DevOps", "PlatformEngineering", "CICD", "Kubernetes", "Governance", "Leader"]
@@ -22,7 +22,7 @@ A product team at Discover needed a way to ship its application. The bank needed
 that every deployment followed the required security and compliance checks. Teams used
 different stacks, so a single application template would only get us so far.
 
-As a Technical Director, I led the integration work on Trident, Discover’s shared delivery
+I led the integration work on Trident, Discover’s shared delivery
 pipeline. My part of the job was deciding where the standard process ended and
 application-specific configuration began.
 
@@ -33,8 +33,13 @@ and use a pre-approved deployment path. We called those paths Golden Paths. Each
 the security and compliance checks in the pipeline and handled the Kubernetes deployment
 details for the team.
 
-That gave us a practical way to make a change across teams. We could update a shared
-integration once and keep the application-specific settings with each team.
+Take monitoring. Teams needed to connect different services to Datadog or Instana.
+I could put the integration in the shared pipeline and let teams supply their own
+configuration. The next time we changed how the pipeline connected to a monitoring tool,
+we had one integration to update.
+
+That split also gave me a useful question to ask when a team wanted an exception.
+Would the next team need the same change, or did this application need a different setting?
 
 ## The results
 

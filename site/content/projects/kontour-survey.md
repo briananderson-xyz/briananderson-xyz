@@ -1,7 +1,7 @@
 ---
 title: "Survey: Reviewing a field against its source"
 date: 2026-05-31
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "A reviewer can compare a proposed change with the published value, inspect the source passage and preserve the decision."
 tags:
@@ -39,10 +39,15 @@ links:
     type: "case-study"
 ---
 
-## What was the previous value?
+## Would you accept the longer hours?
 
-When a camp updates its registration page, I want to see the proposed date beside the date
-parents can already see. If the two disagree, I need to know which passage each came from.
+Suppose a camp listing says 9 to 5. The proposed update says 8 to 6. I’d love the extra two hours.
+Then I read the sentence that came with the change.
+
+> Join the waitlist for this listing.
+
+That tells me something about availability. I still have no reason to change the hours.
+In this example I’d reject the suggestion and leave a note for the next reviewer.
 
 Survey keeps the source, the extraction, the competing values and the review decision
 together. Its review workbench can run locally or inside another application. A reviewer

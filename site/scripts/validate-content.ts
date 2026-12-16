@@ -222,6 +222,10 @@ for (const file of [
     /280k|internal Kiro CLI (?:users|usage)/i,
     "Kiro usage must not publish the retired denominator or internal-only wording"
   );
+  if (file.startsWith("content/resume")) {
+    forbidEditorialPattern(file, text, /0\.03%/i, "keep usage rankings out of résumé bullets");
+    continue;
+  }
   requireEditorialPattern(
     file,
     text,

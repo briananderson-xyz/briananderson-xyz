@@ -397,16 +397,32 @@ function validateRelationships(index: ContentIndex): void {
     success("All skill relationships are valid");
   }
 
-  const java = index.skills.find((skill) => skill.id === "java-spring-boot");
-  if (!java) {
-    error("Missing canonical java-spring-boot skill fixture");
-  } else {
-    if (java.projects.includes("boo-agent-scheduler")) {
-      error("Boo incorrectly evidences Java through a substring match");
+  const java = index.skills.find((skill) => skill.id === "java");
+  const spring = index.skills.find((skill) => skill.id === "spring-boot");
+  const rust = index.skills.find((skill) => skill.id === "rust");
+  if (
+    !java?.projects.includes("fill-in-my-blank") ||
+    java.projects.includes("boo-agent-scheduler")
+  ) {
+    error("Java must include the Android game and exclude Boo");
+  }
+  if (
+    spring?.projects.includes("fill-in-my-blank") ||
+    spring?.projects.includes("boo-agent-scheduler")
+  ) {
+    error("Neither Android Java nor Boo demonstrates Spring Boot");
+  }
+  for (const slug of ["gfs-ordering-platform", "openshift-migration"]) {
+    if (!spring?.projects.includes(slug) || !java?.projects.includes(slug)) {
+      error(`${slug} must evidence Java and Spring Boot`);
     }
-    if (!java.projects.includes("fill-in-my-blank")) {
-      error("Exact Java alias did not evidence fill-in-my-blank");
-    }
+  }
+  for (const slug of ["boo-agent-scheduler", "mqtt-recorder"]) {
+    if (!rust?.projects.includes(slug)) error(`Missing Rust project: ${slug}`);
+  }
+
+  for (const slug of ["scheduling-agents-on-laptops-that-sleep", "building-an-mqtt-dvr-in-rust"]) {
+    if (!rust?.blog.includes(slug)) error(`Missing Rust article: ${slug}`);
   }
 
   const aws = index.skills.find((skill) => skill.id === "aws");

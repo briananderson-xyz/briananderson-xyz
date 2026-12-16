@@ -1,5 +1,50 @@
 {
   "schemaVersion": 1,
-  "status": "baseline-pending",
-  "runs": []
+  "status": "available",
+  "runs": [
+    {
+      "runId": "dev-smoke-20261216-170322",
+      "runDate": "2026-12-16",
+      "commit": "777490f7ab87b197ddfd01e7679e82161909c283",
+      "environment": "staging",
+      "suites": [
+        {
+          "suiteId": "chat",
+          "scenarioIds": [
+            "scenario-e9cd25415563",
+            "scenario-52d3d7870459",
+            "scenario-cc3505181460"
+          ],
+          "counts": {
+            "passed": 3,
+            "failed": 0,
+            "skipped": 0,
+            "total": 3
+          },
+          "passRate": 1
+        },
+        {
+          "suiteId": "fit-finder",
+          "scenarioIds": [
+            "scenario-fe004eaa1139",
+            "scenario-f2416b5c27c2"
+          ],
+          "counts": {
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "total": 2
+          },
+          "passRate": 1
+        }
+      ],
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "total": 5
+      },
+      "passRate": 1
+    }
+  ]
 }

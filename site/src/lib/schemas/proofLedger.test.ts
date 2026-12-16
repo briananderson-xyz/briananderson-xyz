@@ -10,7 +10,7 @@ describe("proof ledger", () => {
   it("loads claims whose routes, excerpts, and freshness match project sources", () => {
     const claims = loadProofLedger();
 
-    expect(claims).toHaveLength(9);
+    expect(claims).toHaveLength(12);
     expect(
       claims.find((claim) => claim.id === "discover-platform-scale-and-savings")
     ).toMatchObject({
