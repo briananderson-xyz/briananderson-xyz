@@ -117,6 +117,27 @@ test("browser Find stays available on the résumé", async ({ page }) => {
   }
 });
 
+test("the static header offers links while script-dependent controls are disabled", async ({
+  browser,
+  baseURL
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  try {
+    await page.goto("/");
+    const header = page.locator("header");
+    await expect(header.getByRole("combobox")).toBeDisabled();
+    for (const name of ["Chat", "Fit Finder", "View keyboard shortcuts", "Toggle theme"]) {
+      await expect(header.getByRole("button", { name, exact: true })).toBeDisabled();
+    }
+    await header.getByRole("link", { name: "./projects" }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(header.getByRole("button", { name: "Open navigation menu" })).toBeDisabled();
+  } finally {
+    await page.close();
+  }
+});
+
 test("mobile command suggestions fit the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/");

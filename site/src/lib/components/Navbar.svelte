@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Menu, X } from "lucide-svelte";
-  import { onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import { slide } from "svelte/transition";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import KeyboardIndicator from "$lib/components/KeyboardIndicator.svelte";
@@ -18,6 +18,7 @@
   let { onOpenShortcutsHelp, onOpenChat, onOpenFitFinder, onOpenQuickActions }: Props = $props();
 
   let open = $state(false);
+  let ready = $state(false);
 
   // Terminal input state
   let terminalInput = $state("");
@@ -156,8 +157,11 @@
     }
   });
 
-  onDestroy(() => {
-    if (blurTimer) clearTimeout(blurTimer);
+  onMount(() => {
+    ready = true;
+    return () => {
+      if (blurTimer) clearTimeout(blurTimer);
+    };
   });
 
   function handleTerminalFocus() {
@@ -270,6 +274,7 @@
             >
             <input
               bind:this={inputElement}
+              disabled={!ready}
               bind:value={terminalInput}
               onfocus={handleTerminalFocus}
               onblur={handleTerminalBlur}
@@ -367,22 +372,25 @@
         class="hover:text-skin-accent transition-colors text-skin-muted"
         href={addVariant("/#contact", variant)}>./contact</a
       >
-      <button type="button" class="text-skin-accent hover:underline" onclick={onOpenChat}
-        >Chat</button
-      >
-      <button
-        type="button"
-        class="whitespace-nowrap text-skin-accent hover:underline"
-        onclick={onOpenFitFinder}>Fit Finder</button
-      >
-      {#if onOpenShortcutsHelp}
-        <KeyboardIndicator onOpenHelp={onOpenShortcutsHelp} />
-      {/if}
-      <ThemeToggle />
+      <fieldset disabled={!ready} aria-label="Site tools" class="flex items-center gap-4">
+        <button type="button" class="text-skin-accent hover:underline" onclick={onOpenChat}
+          >Chat</button
+        >
+        <button
+          type="button"
+          class="whitespace-nowrap text-skin-accent hover:underline"
+          onclick={onOpenFitFinder}>Fit Finder</button
+        >
+        {#if onOpenShortcutsHelp}
+          <KeyboardIndicator onOpenHelp={onOpenShortcutsHelp} />
+        {/if}
+        <ThemeToggle />
+      </fieldset>
     </nav>
 
     <button
       bind:this={mobileMenuButton}
+      disabled={!ready}
       type="button"
       class="lg:hidden p-2 text-skin-muted hover:text-skin-accent"
       aria-label={open ? "Close navigation menu" : "Open navigation menu"}

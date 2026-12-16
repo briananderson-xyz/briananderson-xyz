@@ -60,6 +60,7 @@ test.describe("article accessibility", () => {
   }) => {
     await page.goto("/");
     const opener = page.getByRole("button", { name: "View keyboard shortcuts" });
+    await expect(opener).toBeEnabled();
     await opener.focus();
     await opener.click();
 
