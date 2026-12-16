@@ -299,13 +299,16 @@
             {#if analysis.resumeVariantRecommendation}
               <div class="mt-4 p-3 bg-terminal-green/10 border border-terminal-green/30 rounded">
                 <p class="text-sm">
-                  <strong class="text-terminal-green">→ Resume:</strong>
                   <a
                     href={addVariant("/resume/", analysis.resumeVariantRecommendation)}
                     class="text-terminal-green hover:underline ml-1"
                     onclick={handleResumeClick}
                   >
-                    Resume
+                    View {analysis.resumeVariantRecommendation === "ops"
+                      ? "Ops"
+                      : analysis.resumeVariantRecommendation === "builder"
+                        ? "Builder"
+                        : "Leadership"} résumé
                   </a>
                 </p>
               </div>

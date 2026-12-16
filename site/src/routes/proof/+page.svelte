@@ -134,7 +134,10 @@
                       {claim.source.path}
                     </a>
                     {#if claim.corroboration}
-                      <a class="mt-2 block text-skin-accent underline" href={claim.corroboration.url}>
+                      <a
+                        class="mt-2 block text-skin-accent underline"
+                        href={claim.corroboration.url}
+                      >
                         Read the {claim.corroboration.publisher} case study ↗
                       </a>
                     {/if}
@@ -151,10 +154,6 @@
                   </dd>
                 </div>
               </dl>
-
-              <p class="mt-4 text-sm leading-relaxed text-skin-muted">
-                {evidenceStatePresentation[claim.evidenceState].explanation}
-              </p>
             </article>
           </li>
         {/each}

@@ -1,9 +1,11 @@
 <script lang="ts">
   import SEO from "$lib/components/SEO.svelte";
-  import { getCanonicalUrl } from "$lib/utils/variantLink";
+  import { page } from "$app/state";
+  import { addVariant, getVariant, getCanonicalUrl } from "$lib/utils/variantLink";
 
   interface FocusItem {
     heading: string;
+    href: string;
     body: string;
   }
   interface Props {
@@ -56,7 +58,9 @@
         <h2
           class="font-mono font-bold text-skin-base mb-2 group-hover:text-skin-accent transition-colors"
         >
-          {item.heading}
+          <a class="underline underline-offset-4" href={addVariant(item.href, getVariant(page.url))}
+            >{item.heading}</a
+          >
         </h2>
         <p class="font-mono text-sm text-skin-muted leading-relaxed">{item.body}</p>
       </div>
@@ -64,7 +68,13 @@
   </div>
 
   <p class="font-mono text-xs text-skin-muted/70 mt-14 pt-6 border-t border-skin-border">
-    <a href="/projects/" class="text-skin-accent hover:underline">Browse projects</a>
-    · <a href="/blog/" class="text-skin-accent hover:underline">Read the blog</a>
+    <a
+      href={addVariant("/projects/", getVariant(page.url))}
+      class="text-skin-accent hover:underline">Browse projects</a
+    >
+    ·
+    <a href={addVariant("/blog/", getVariant(page.url))} class="text-skin-accent hover:underline"
+      >Read the blog</a
+    >
   </p>
 </section>

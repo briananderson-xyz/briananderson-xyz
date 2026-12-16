@@ -56,10 +56,6 @@
         >
           <img src="/me.jpg" alt={resume.name} class="w-full h-full object-cover" />
         </div>
-        <div class="hidden md:block text-right text-xs text-skin-muted mt-1 print:hidden">
-          <p>LAST_UPDATED: {new Date().toISOString().split("T")[0]}</p>
-          <p>STATUS: ACTIVE</p>
-        </div>
       </div>
     </div>
   </header>
@@ -290,7 +286,7 @@
                 {/if}
               </div>
               <span class="text-skin-muted text-xs shrink-0 ml-4 print:text-black print:text-[9px]"
-                >{cert.end_date}</span
+                >{cert.start_date} – {cert.end_date ?? "Present"}</span
               >
             </div>
           {/each}

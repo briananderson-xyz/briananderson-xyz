@@ -14,6 +14,10 @@ interface Personal {
 export const prerender = true;
 
 export const GET = async () => {
+  const apiOrigin =
+    PUBLIC_SITE_URL === "https://dev.briananderson.xyz"
+      ? "https://api-dev.briananderson.xyz"
+      : "https://api.briananderson.xyz";
   const resume = loadResume("resume.yaml");
   const publishedResults = loadProofLedger().filter((claim) => claim.corroboration);
 
@@ -34,9 +38,9 @@ ${resume.name} — ${resume.jobTitles.join(" & ")}. ${resume.tagline.trim()}
 **Email:** ${resume.email}
 **Purpose:** Portfolio showcasing technical expertise, projects, writings, and resume variants
 
- ## AI-Readable Endpoints
+## AI-Readable Endpoints
 
- ### Resume Data
+### Resume Data
  - **Resume Page:** ${PUBLIC_SITE_URL}/resume/ - Human-readable resume with JSON-LD schema markup
  - **JSON Resume:** ${PUBLIC_SITE_URL}/resume.json - JSONResume 1.0.0 schema for programmatic parsing
  - **Markdown Resume:** ${PUBLIC_SITE_URL}/resume.md - Plain-text/Markdown resume for LLM ingestion
@@ -52,16 +56,17 @@ ${resume.name} — ${resume.jobTitles.join(" & ")}. ${resume.tagline.trim()}
 - **Project Markdown Mirrors:** ${PUBLIC_SITE_URL}/projects/{slug}.md - Raw Markdown source of each project
 - **Claims & Evidence:** ${PUBLIC_SITE_URL}/proof/ - Sources and limitations behind selected portfolio claims
 - **How This Site's AI Works:** ${PUBLIC_SITE_URL}/trace-one-answer/ - Request flow, privacy boundaries, aggregate checks, and explicit external verification limits
-- **Interests:** ${PUBLIC_SITE_URL}/interests/ - Personal interests, values, and hobbies
+- **Interests:** ${PUBLIC_SITE_URL}/interests/ - Personal interests, channels and setup
+- **Recent work:** ${PUBLIC_SITE_URL}/now/ - Station, CampFit and Boo
 - **RSS Feed:** ${PUBLIC_SITE_URL}/rss.xml - Blog posts in RSS format
 - **Content Index:** ${PUBLIC_SITE_URL}/content-index.json - Structured JSON index of skills, experience, projects, and blog posts for agent tooling
 - **Whole-Site Text Archive:** ${PUBLIC_SITE_URL}/llms-full.txt - Single document with the site overview, full resume, and every blog/project body concatenated
 
 ## Agent API
 
-Use the public API host for these requests. The local development proxy is unavailable on the static site.
+Use the API host below for this environment. These URLs accept client requests over HTTP POST.
 
-### POST https://api.briananderson.xyz/chat
+### POST ${apiOrigin}/chat
 Conversational Q&A grounded in Brian's resume/project/blog content.
 
 Request:
@@ -78,7 +83,7 @@ Response:
 { "response": "string" }
 \`\`\`
 
-### POST https://api.briananderson.xyz/fit-finder
+### POST ${apiOrigin}/fit-finder
 Analyzes a pasted job description against Brian's background. An unverifiable assessment returns HTTP 503 with code analysis_unavailable and no score.
 
 Request:
@@ -106,8 +111,8 @@ Response:
 }
 \`\`\`
 
-### MCP Server (POST https://api.briananderson.xyz/mcp)
-An MCP (Model Context Protocol) server over Streamable HTTP, so any MCP-capable agent can query Brian directly. Add \`https://api.briananderson.xyz/mcp\` as a Streamable-HTTP MCP server. Stateless JSON-RPC: send \`initialize\`, then \`tools/list\` or \`tools/call\`. Tools:
+### MCP Server (POST ${apiOrigin}/mcp)
+An MCP (Model Context Protocol) server over Streamable HTTP, so any MCP-capable agent can query Brian directly. Add \`${apiOrigin}/mcp\` as a Streamable-HTTP MCP server. Stateless JSON-RPC: send \`initialize\`, then \`tools/list\` or \`tools/call\`. Tools:
 - \`get_resume(variant?: "leader" | "ops" | "builder")\` - Brian's resume as JSONResume for the chosen persona.
 - \`search_projects(query: string)\` - projects matching keywords, with summaries and links.
 - \`search_skills(query: string)\` - skills matching keywords, with the projects/posts that evidence them.
@@ -130,21 +135,19 @@ ${personal.hobbies.map((h) => `- **${h.name}:** ${h.details}`).join("\n")}
 ## Expertise
 
 ### Primary Focus Areas
-- Generative AI integration and agent frameworks
-- Cloud Native transformation (AWS, Google Cloud)
+- AI agent evaluation and code review at Kontour AI
+- Application migrations and cloud platforms (AWS, Google Cloud)
 - DevOps and CI/CD standardization
 - Enterprise architecture and team leadership
 
 ### Key Technologies
 ${Object.entries(resume.skills)
-  .slice(0, 5)
   .map(([cat, skills]) => `**${cat}:** ${skills.map((s) => s.name).join(", ")}`)
   .join("\n")}
 
 ### Certifications
 ${resume.certificates
-  .slice(0, 3)
-  .map((cert) => `- ${cert.name}`)
+  .map((cert) => `- ${cert.name} (${cert.start_date} – ${cert.end_date ?? "Present"})`)
   .join("\n")}
 
 ## Featured Work

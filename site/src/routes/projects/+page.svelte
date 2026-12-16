@@ -17,6 +17,32 @@
   } from "$lib/utils/projectCatalog";
   import type { PageData } from "./$types";
 
+  const topicLabels: Record<string, string> = {
+    TypeScript: "TypeScript",
+    JavaScript: "JavaScript",
+    WordPress: "WordPress",
+    DevOps: "DevOps",
+    AgentCore: "AgentCore",
+    OpenShift: "OpenShift",
+    iOS: "iOS",
+    AgenticAI: "AI agents",
+    AmazonBedrock: "Amazon Bedrock",
+    CICD: "CI/CD",
+    HumanInTheLoop: "Human review",
+    Evals: "AI evaluations",
+    ObjectiveC: "Objective-C",
+    IaC: "Infrastructure as code",
+    Ecommerce: "E-commerce",
+    FullStack: "Full stack",
+    GCP: "Google Cloud",
+    IoT: "Internet of Things",
+    GKE: "Google Kubernetes Engine"
+  };
+
+  function topicLabel(tag: string) {
+    return topicLabels[tag] ?? tag.replace(/([a-z])([A-Z])/g, "$1 $2");
+  }
+
   let { data }: { data: PageData } = $props();
   const projects = $derived(data.projects);
   const skillOptions = $derived([...new Set(projects.flatMap((project) => project.skills))].sort());
@@ -157,7 +183,7 @@
         >
           <option value="">All skills / topics</option>
           {#each skillOptions as skill}
-            <option value={skill}>{skill}</option>
+            <option value={skill}>{topicLabel(skill)}</option>
           {/each}
         </select>
       </label>
@@ -241,7 +267,7 @@
                 </a>
               </th>
               <td class="p-3 text-skin-muted">{project.variants.join(", ") || "Not specified"}</td>
-              <td class="p-3 text-skin-muted">{project.skills.join(", ")}</td>
+              <td class="p-3 text-skin-muted">{project.skills.map(topicLabel).join(", ")}</td>
               <td class="p-3 text-skin-muted">{project.metadata.outcome ?? "Not specified"}</td>
               <td class="p-3 text-skin-muted">{project.metadata.projectType ?? "Not specified"}</td>
               <td class="p-3 text-right">
@@ -304,7 +330,9 @@
 
               <div class="flex flex-wrap gap-2">
                 {#each p.metadata.tags as tag}
-                  <span class="text-xs font-mono text-skin-accent before:content-['#']">{tag}</span>
+                  <span class="text-xs font-mono text-skin-accent before:content-['#']"
+                    >{topicLabel(tag)}</span
+                  >
                 {/each}
               </div>
             </div>

@@ -12,12 +12,16 @@ test.describe("How this site's AI works", () => {
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "How answers are checked" })).toBeVisible();
 
+    await expect(page.getByText("Dev (staging)", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Baseline pending" })).toHaveCount(0);
     const flow = page.getByRole("list").filter({
       has: page.getByRole("heading", { name: "Browser client prepares the request" })
     });
     await expect(flow.locator(":scope > li")).toHaveCount(6);
     await expect(page.getByText("External contract", { exact: true }).last()).toBeVisible();
-    await expect(page.getByText(/in-memory limiter is per Cloud Run instance/i)).toBeVisible();
+    await expect(
+      page.getByText(/20 requests per client per 15 minutes per Cloud Run instance/i)
+    ).toBeVisible();
     await expect(page.getByText(/sanitized in the browser before rendering/i)).toBeVisible();
   });
 

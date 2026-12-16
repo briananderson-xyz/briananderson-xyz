@@ -131,6 +131,22 @@
                   >Writing</Button
                 >
               </div>
+              <nav
+                aria-label="Current projects"
+                class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-terminal-green"
+              >
+                <a
+                  class="underline underline-offset-4"
+                  href={addVariant("/projects/station/", variant)}>Station by Kontour AI</a
+                >
+                <a
+                  class="underline underline-offset-4"
+                  href={addVariant("/projects/campfit/", variant)}>CampFit</a
+                >
+                <a class="underline underline-offset-4" href={addVariant("/now/", variant)}
+                  >Recent work</a
+                >
+              </nav>
             </div>
 
             <!-- Headshot -->
@@ -199,10 +215,7 @@
     <article>
       <div use:reveal class="flex items-start gap-2 mb-6 text-skin-accent font-mono">
         <span>></span>
-        <div>
-          <h2 class="text-xl font-bold">SYSTEM_MODULES_LOADED</h2>
-          <p class="text-sm font-normal text-skin-muted">Skills and capabilities</p>
-        </div>
+        <h2 class="text-xl font-bold">Skills and capabilities</h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start font-mono text-sm">
@@ -249,10 +262,7 @@
   <div class="max-w-4xl mx-auto px-4">
     <div use:reveal class="flex items-start gap-2 mb-6 text-skin-accent font-mono">
       <span>></span>
-      <div>
-        <h2 class="text-xl font-bold">WORK_HISTORY_LOG</h2>
-        <p class="text-sm font-normal text-skin-muted">Selected work experience</p>
-      </div>
+      <h2 class="text-xl font-bold">Selected work experience</h2>
     </div>
 
     <div
@@ -274,7 +284,7 @@
         <a
           href={generatedLinks.resume}
           class="text-sm text-skin-accent hover:underline block font-mono"
-          >View full details in resume -></a
+          >View full details in résumé -></a
         >
       </div>
     </div>
@@ -286,10 +296,7 @@
   <div class="max-w-4xl mx-auto px-4">
     <div use:reveal class="flex items-start gap-2 mb-6 text-skin-accent font-mono">
       <span>></span>
-      <div>
-        <h2 class="text-xl font-bold">INITIATE_CONTACT</h2>
-        <p class="text-sm font-normal text-skin-muted">Get in touch</p>
-      </div>
+      <h2 class="text-xl font-bold">Get in touch</h2>
     </div>
     <a
       href={`mailto:${resume.email}`}

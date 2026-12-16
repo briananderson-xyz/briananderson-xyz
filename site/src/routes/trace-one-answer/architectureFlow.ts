@@ -35,14 +35,14 @@ export const architectureStages: readonly ArchitectureStage[] = [
   },
   {
     id: "edge",
-    title: "Cloudflare Worker is the public edge contract",
+    title: "Cloudflare limits requests before they reach the API",
     summary:
       "The production design expects the API hostname to route through Cloudflare before a request reaches Cloud Run.",
     scope: "external-contract",
-    evidence: "Repository-owned origin and edge-policy contracts",
+    evidence: "Worker configuration in the DNS repository and the API origin checks",
     details: [
-      "The repository defines the headers and shared-rate-limit policy that should be activated at the edge.",
-      "Cloudflare Worker code, live routing, deployed rules, and a global rate-limit result are not proven by this page or the static build."
+      "The Worker configuration allows 15 requests per IP per minute at each location. A shared counter also targets 15 per IP per ten minutes. Concurrent writes can make that count approximate.",
+      "Live routing and any additional Cloudflare rules require a separate deployment check."
     ]
   },
   {
@@ -54,7 +54,7 @@ export const architectureStages: readonly ArchitectureStage[] = [
     evidence: "functions/src/app.ts, security.ts, and rateLimit.ts",
     details: [
       "Production fails closed when the origin token is missing or invalid.",
-      "The in-memory limiter is per Cloud Run instance. A shared edge limiter is required for service-wide enforcement."
+      "Express defaults to 20 requests per client per 15 minutes per Cloud Run instance. Each instance keeps its own count."
     ]
   },
   {

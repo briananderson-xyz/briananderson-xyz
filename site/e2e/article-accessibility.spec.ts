@@ -87,3 +87,15 @@ test.describe("article accessibility", () => {
     await expect(dialog).toBeVisible();
   });
 });
+
+test("project work periods do not become publication dates", async ({ page }) => {
+  await page.goto("/projects/gfs-ordering-platform/");
+  await expect(page.getByTestId("project-period")).toHaveText("2017 – 2020");
+  await expect(page.getByTestId("article-published-date")).toHaveCount(0);
+  const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const work = scripts
+    .flatMap((script) => JSON.parse(script))
+    .find((item) => item["@type"] === "CreativeWork");
+  expect(work).toMatchObject({ temporalCoverage: "2017 – 2020" });
+  expect(work).not.toHaveProperty("datePublished");
+});
