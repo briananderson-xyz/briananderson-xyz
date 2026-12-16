@@ -46,7 +46,7 @@
 
       <Button
         href={rebootUrl}
-        class="bg-skin-error text-skin-error-contrast border-none w-full sm:w-auto hover:opacity-90"
+        class="bg-skin-error text-skin-error-contrast border-none w-full sm:w-auto hover:underline"
       >
         INITIATE_SYSTEM_REBOOT
       </Button>

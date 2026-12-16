@@ -118,7 +118,7 @@
         <li class="relative pb-10 pl-8 last:pb-0 sm:pl-12">
           <span
             aria-hidden="true"
-            class="absolute -left-4 top-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-skin-accent bg-skin-background font-mono text-sm font-bold text-skin-accent"
+            class="absolute -left-4 top-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-skin-accent bg-skin-page font-mono text-sm font-bold text-skin-accent"
           >
             {index + 1}
           </span>
@@ -187,7 +187,7 @@
     </p>
     <a
       href="/proof/"
-      class="mt-4 inline-flex rounded border border-skin-accent px-4 py-2 font-mono text-sm font-bold text-skin-accent transition-colors hover:bg-skin-accent hover:text-skin-inverse focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent"
+      class="mt-4 inline-flex rounded border border-skin-accent px-4 py-2 font-mono text-sm font-bold text-skin-accent hover:bg-skin-accent hover:text-skin-accent-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent"
     >
       Open Claims &amp; evidence
     </a>

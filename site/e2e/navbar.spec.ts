@@ -30,6 +30,21 @@ test.describe("terminal command navigation", () => {
     await expect(page).toHaveURL(/\/blog\/$/);
   });
 
+  test("keeps AI tools off the navigation bar but available through commands", async ({ page }) => {
+    const header = page.getByRole("banner");
+    await expect(header.getByRole("button", { name: /^(Chat|Fit Finder)$/i })).toHaveCount(0);
+    const terminal = header.getByRole("combobox");
+    await terminal.focus();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    const tools = page.getByRole("option", { name: /chat --with|check-fit/i });
+    await expect(tools).toHaveCount(0);
+    await terminal.fill("help");
+    await expect(tools).toHaveCount(2);
+    await terminal.fill("chat");
+    await terminal.press("Enter");
+    await expect(page.getByTestId("chat-input")).toBeVisible();
+  });
+
   test("handles empty results and 100 repeated focus/type/Escape cycles without stalling", async ({
     page
   }) => {
@@ -73,6 +88,7 @@ test.describe("mobile navigation", () => {
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(closeToggle).toHaveAttribute("aria-expanded", "true");
     await expect(navigation).toBeVisible();
+    await expect(navigation.getByRole("button", { name: /^(Chat|Fit Finder)$/i })).toHaveCount(0);
 
     await closeToggle.click();
     await expect(navigation).toBeHidden();
@@ -83,6 +99,17 @@ test.describe("mobile navigation", () => {
     await page.keyboard.press("Escape");
     await expect(navigation).toBeHidden();
     await expect(toggle).toBeFocused();
+  });
+
+  test("both tools remain reachable by tapping terminal suggestions", async ({ page }) => {
+    const terminal = page.getByRole("combobox");
+    await terminal.fill("fit finder");
+    await page.getByRole("option", { name: /check-fit/ }).click();
+    await expect(page.getByTestId("jd-input")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await terminal.fill("chat");
+    await page.getByRole("option", { name: /chat --with/ }).click();
+    await expect(page.getByTestId("chat-input")).toBeVisible();
   });
 
   test("closes after route navigation", async ({ page }) => {

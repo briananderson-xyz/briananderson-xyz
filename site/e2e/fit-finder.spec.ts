@@ -138,13 +138,10 @@ test.describe('Fit Finder', () => {
     await page.goto('/');
   });
 
-  test('should open fit finder from navigation', async ({ page }) => {
-    // Wait for page to fully load and hydrate
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000); // Give time for JS to initialize
-
-    // Try keyboard shortcut (Meta on Mac, Control on Windows/Linux)
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+  test('should open fit finder from the terminal', async ({ page }) => {
+    const terminal = page.getByRole("combobox");
+    await terminal.fill("check-fit");
+    await terminal.press("Enter");
 
     // Wait for fit finder modal
     const fitFinder = page.locator('[data-testid="fit-finder"]');
@@ -156,12 +153,8 @@ test.describe('Fit Finder', () => {
   });
 
   test('should analyze job description and show good fit', async ({ page }) => {
-    // Wait for page to fully load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    // Open fit finder via keyboard shortcut
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+    await expect(page.getByRole("combobox")).toBeEnabled();
+    await page.keyboard.press("Control+Shift+f");
 
     // Wait for modal with specific test ID
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
@@ -197,12 +190,8 @@ Nice to have:
   });
 
   test('should show matching skills with evidence', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    // Open fit finder
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+    await expect(page.getByRole("combobox")).toBeEnabled();
+    await page.keyboard.press("Control+Shift+f");
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Simple job description
@@ -228,12 +217,8 @@ Nice to have:
   });
 
   test('should handle maybe fit scenario', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    // Open fit finder
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+    await expect(page.getByRole("combobox")).toBeEnabled();
+    await page.keyboard.press("Control+Shift+f");
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Job with partial match (some relevant skills, some gaps)
@@ -265,12 +250,8 @@ Nice to have:
   });
 
   test('should show not fit for unrelated job', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    // Open fit finder
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+    await expect(page.getByRole("combobox")).toBeEnabled();
+    await page.keyboard.press("Control+Shift+f");
     await page.waitForSelector('[data-testid="jd-input"]', { timeout: 5000 });
 
     // Completely unrelated job
@@ -298,12 +279,8 @@ Required:
   });
 
   test('should be closeable with Escape key', async ({ page }) => {
-    // Wait for page to load
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    // Open fit finder
-    await page.getByRole('button', { name: 'Fit Finder', exact: true }).click();
+    await expect(page.getByRole("combobox")).toBeEnabled();
+    await page.keyboard.press("Control+Shift+f");
 
     // Wait for modal
     const modal = page.locator('[data-testid="fit-finder"]');

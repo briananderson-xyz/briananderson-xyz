@@ -88,7 +88,7 @@
 	}
 
 	.message-content :global(pre) {
-		background-color: #1e1e1e;
+		background-color: rgb(var(--color-terminal-dark));
 		padding: 0.75rem;
 		border-radius: 0.25rem;
 		overflow-x: auto;
@@ -106,7 +106,7 @@
 	}
 
 	.message-content :global(a:hover) {
-		opacity: 0.8;
+		text-decoration-thickness: 2px;
 	}
 
 	.message-content :global(strong) {

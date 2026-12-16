@@ -10,6 +10,8 @@
     onClose: () => void;
   }
 
+  const control =
+    "z-10 rounded border border-skin-accent bg-skin-page text-skin-accent hover:bg-skin-accent hover:text-skin-accent-contrast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent";
   let { images, imageAlts = [], currentIndex = 0, onClose }: Props = $props();
   let index = $derived(currentIndex);
   let touchStartX = $state(0);
@@ -101,7 +103,7 @@
 >
   <button
     onclick={onClose}
-    class="absolute top-4 right-4 p-2 text-skin-accent hover:text-skin-base transition-colors border border-skin-accent rounded hover:bg-skin-accent/10 z-10"
+    class="absolute top-4 right-4 p-2 {control}"
     aria-label="Close lightbox"
   >
     <X size={24} />
@@ -110,7 +112,7 @@
   {#if images.length > 1}
     <button
       onclick={previous}
-      class="absolute left-4 top-1/2 -translate-y-1/2 p-2 text-skin-accent hover:text-skin-base transition-colors border border-skin-accent rounded hover:bg-skin-accent/10 z-10"
+      class="absolute left-4 top-1/2 -translate-y-1/2 p-2 {control}"
       aria-label="Previous image"
     >
       <ChevronLeft size={32} />
@@ -118,7 +120,7 @@
 
     <button
       onclick={next}
-      class="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-skin-accent hover:text-skin-base transition-colors border border-skin-accent rounded hover:bg-skin-accent/10 z-10"
+      class="absolute right-4 top-1/2 -translate-y-1/2 p-2 {control}"
       aria-label="Next image"
     >
       <ChevronRight size={32} />
@@ -142,7 +144,7 @@
 
   {#if images.length > 1}
     <div class="mt-4 flex flex-col items-center gap-4 w-full max-w-7xl">
-      <div class="font-mono text-sm text-skin-accent">
+      <div class="rounded bg-skin-page px-2 py-1 font-mono text-sm text-skin-accent">
         <span class="text-skin-base">[IMAGE]</span>
         {index + 1} / {images.length}
       </div>

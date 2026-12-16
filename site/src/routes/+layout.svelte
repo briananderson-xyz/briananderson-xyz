@@ -7,7 +7,6 @@
   import KeyboardShortcutsHelp from "$lib/components/KeyboardShortcutsHelp.svelte";
   import Chatbot from "$lib/components/Chatbot.svelte";
   import FitFinder from "$lib/components/FitFinder.svelte";
-  import ConnectBanner from "$lib/components/ConnectBanner.svelte";
   import ScrollToTop from "$lib/components/ScrollToTop.svelte";
   import { useKeyboardShortcuts, type KeyboardShortcut } from "$lib/hooks/useKeyboardShortcuts";
   import { trackEvent } from "$lib/utils/analytics";
@@ -248,21 +247,6 @@
 <Chatbot visible={chatbotVisible} onClose={() => (chatbotVisible = false)} />
 
 <FitFinder visible={fitFinderVisible} onClose={() => (fitFinderVisible = false)} />
-
-<ConnectBanner
-  onOpenFitFinder={() => {
-    quickActionsVisible = false;
-    chatbotVisible = false;
-    shortcutsHelpVisible = false;
-    fitFinderVisible = true;
-  }}
-  onOpenChat={() => {
-    quickActionsVisible = false;
-    fitFinderVisible = false;
-    shortcutsHelpVisible = false;
-    chatbotVisible = true;
-  }}
-/>
 
 <KeyboardShortcutsHelp
   {shortcuts}

@@ -34,22 +34,6 @@
 
   const commands = $derived([
     {
-      id: "chat",
-      label: "chat --with brian",
-      description: "Chat about experience, skills, projects, or anything else",
-      icon: "›",
-      aliases: ["ask", "talk"],
-      action: onOpenChat
-    },
-    {
-      id: "fit-finder",
-      label: "check-fit",
-      description: "Paste your job/project description → instant compatibility analysis",
-      icon: "⚡",
-      aliases: ["job", "match", "hire"],
-      action: onOpenFitFinder
-    },
-    {
       id: "quick-actions",
       label: "quick-actions",
       description: "Navigate quickly with keyboard shortcuts",
@@ -112,6 +96,22 @@
       icon: "→",
       aliases: ["contact", "email", "reach"],
       action: () => goto(addVariant("/#contact", variant))
+    },
+    {
+      id: "chat",
+      label: "chat --with brian",
+      description: "Ask about Brian’s experience and projects",
+      icon: "›",
+      aliases: ["ask", "talk"],
+      action: onOpenChat
+    },
+    {
+      id: "fit-finder",
+      label: "check-fit",
+      description: "Compare a job description with Brian’s résumé",
+      icon: "⚡",
+      aliases: ["fit finder", "fit-finder", "job", "match", "hire"],
+      action: onOpenFitFinder
     }
   ]);
 
@@ -120,7 +120,7 @@
 
   const filteredCommands = $derived(() => {
     const query = terminalInput.trim().toLowerCase();
-    if (!query) return commands;
+    if (!query) return commands.filter((cmd) => cmd.id !== "chat" && cmd.id !== "fit-finder");
     if (listAllQueries.includes(query)) return commands;
     return commands.filter(
       (cmd) =>
@@ -256,10 +256,10 @@
       <div
         class="min-w-0 text-sm md:text-base font-bold tracking-tight text-skin-base flex items-center gap-2 group"
       >
-        <a href={addVariant("/", variant)} class="text-skin-accent hover:animate-pulse"
+        <a href={addVariant("/", variant)} class="text-skin-accent hover:underline"
           >guest@briananderson:~$</a
         >
-        <label class="min-w-0 cursor-text flex items-center gap-0 overflow-hidden">
+        <label class="min-w-11 min-h-11 -my-2 cursor-text flex items-center gap-0 overflow-hidden">
           {#if !isFocused && !terminalInput}
             <span class="w-2 h-4 bg-skin-accent animate-terminal-blink" aria-hidden="true"></span>
           {/if}
@@ -335,7 +335,7 @@
               <span class="text-xl">{command.icon}</span>
               <div class="flex-1">
                 <div class="text-terminal-green font-semibold mb-1">$ {command.label}</div>
-                <div class="text-terminal-text/70 text-xs">{command.description}</div>
+                <div class="text-terminal-text/90 text-xs">{command.description}</div>
               </div>
             </button>
           {/each}
@@ -373,14 +373,6 @@
         href={addVariant("/#contact", variant)}>./contact</a
       >
       <fieldset disabled={!ready} aria-label="Site tools" class="flex items-center gap-4">
-        <button type="button" class="text-skin-accent hover:underline" onclick={onOpenChat}
-          >Chat</button
-        >
-        <button
-          type="button"
-          class="whitespace-nowrap text-skin-accent hover:underline"
-          onclick={onOpenFitFinder}>Fit Finder</button
-        >
         {#if onOpenShortcutsHelp}
           <KeyboardIndicator onOpenHelp={onOpenShortcutsHelp} />
         {/if}
@@ -446,22 +438,6 @@
           class="text-skin-muted hover:text-skin-accent"
           onclick={() => closeMobileMenu()}
           href={addVariant("/#contact", variant)}>./contact</a
-        >
-        <button
-          type="button"
-          class="text-left text-skin-accent"
-          onclick={() => {
-            closeMobileMenu();
-            onOpenChat?.();
-          }}>Chat</button
-        >
-        <button
-          type="button"
-          class="text-left text-skin-accent"
-          onclick={() => {
-            closeMobileMenu();
-            onOpenFitFinder?.();
-          }}>Fit Finder</button
         >
         <div class="pt-2 border-t border-skin-border mt-2 flex justify-between items-center">
           <span class="text-xs text-skin-muted">Theme:</span>

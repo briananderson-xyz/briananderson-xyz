@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import config from "../tailwind.config.cjs";
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const cssPath = join(siteRoot, "src/lib/styles/app.css");
@@ -62,6 +63,18 @@ for (const [theme, selector] of Object.entries(themes)) {
   const block = selectorBlock(css, selector);
   const page = color(block, "color-bg-page");
   const terminalSurface = color(block, "color-terminal-dark");
+  const accent = color(block, "color-accent");
+  const terminal = color(block, "color-terminal-accent");
+  const terminalPage = color(block, "color-terminal-black");
+  for (const [name, foreground, background] of [
+    ["outline", accent, page],
+    ["filled accent", color(block, "color-accent-contrast"), accent],
+    ["terminal", terminal, terminalPage],
+    ["terminal hover", terminal, blend(terminal, terminalPage, 0.2)]
+  ]) {
+    const ratio = contrast(foreground, background);
+    if (ratio < minimumContrast) fail(`${theme} ${name} contrast is only ${ratio.toFixed(2)}:1`);
+  }
 
   for (const status of statuses) {
     const base = color(block, `color-status-${status}`);
@@ -115,7 +128,7 @@ function sourceFiles(directory) {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
-    return path.endsWith(".svelte") ? [path] : [];
+    return /\.(svelte|css|ts)$/.test(path) ? [path] : [];
   });
 }
 
@@ -129,11 +142,24 @@ const allowedHardcodedClasses = new Map([
   ["src/routes/interests/+page.svelte:bg-red-600", 1]
 ]);
 const observedAllowed = new Map();
+const themeUtility =
+  /\b(?:text|bg|border|ring|outline|decoration|fill|stroke|from|via|to)-(skin|terminal)-([a-z-]+)\b/g;
 const hardcodedPattern =
   /\b(?:text|bg|border)-(?:red|green|yellow|amber|orange|emerald|lime|rose)-\d{2,3}\b/g;
 
 for (const file of sourceFiles(join(siteRoot, "src"))) {
   const source = readFileSync(file, "utf8");
+  // Tailwind silently omits unknown utilities, including hover and focus variants.
+  for (const [utility, palette, token] of source.matchAll(themeUtility)) {
+    if (!Object.hasOwn(config.theme.extend.colors[palette], token)) {
+      fail(`Unknown theme utility ${utility} in ${relative(siteRoot, file)}`);
+    }
+  }
+  for (const [, variable] of source.matchAll(/var\(--(color-[\w-]+)/g)) {
+    if (!css.includes(`--${variable}:`)) {
+      fail(`Unknown theme variable --${variable} in ${relative(siteRoot, file)}`);
+    }
+  }
   for (const className of source.match(hardcodedPattern) ?? []) {
     const key = `${relative(siteRoot, file)}:${className}`;
     if (!allowedHardcodedClasses.has(key))
