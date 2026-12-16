@@ -73,11 +73,13 @@
   />
 
   <article class="mx-auto max-w-4xl px-4">
-    <ImageGallery>
-      <div class="prose prose-lg max-w-none prose-headings:font-mono">
-        {@html data.html}
-      </div>
-    </ImageGallery>
+    {#key page.params.slug}
+      <ImageGallery>
+        <div class="prose prose-lg max-w-none prose-headings:font-mono">
+          {@html data.html}
+        </div>
+      </ImageGallery>
+    {/key}
 
     {#if data.metadata.links?.length}
       <div use:reveal>

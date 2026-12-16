@@ -306,12 +306,15 @@ async function refreshIndex(): Promise<ContentIndex | null> {
 
 async function fetchContentIndexInner(): Promise<ContentIndex | null> {
 	try {
-		const pointerResponse = await fetch(`${SITE_URL}/content-index-latest.json`);
+		// Bound stale edge responses even when a previous deployment used an hour-long TTL.
+		// All instances share one cache key per minute. Hashed index URLs stay immutable.
+		const refresh = '?minute=' + Math.floor(Date.now() / 60_000);
+		const pointerResponse = await fetch(`${SITE_URL}/content-index-latest.json${refresh}`);
 		if (!pointerResponse.ok) {
 			if (!IS_PRODUCTION) {
 				console.warn('Content index pointer not available:', pointerResponse.status);
 			}
-			const fallbackResponse = await fetch(`${SITE_URL}/content-index.json`);
+			const fallbackResponse = await fetch(`${SITE_URL}/content-index.json${refresh}`);
 			if (!fallbackResponse.ok) return null;
 			return (await fallbackResponse.json()) as ContentIndex;
 		}

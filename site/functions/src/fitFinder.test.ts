@@ -22,7 +22,7 @@ test("Fit Finder requests function calls and validates the final submission", as
     resumeVariantRecommendation: "builder"
   };
   t.mock.method(globalThis, "fetch", async (url: string, options?: RequestInit) => {
-    if (url.endsWith("/content-index-latest.json")) {
+    if (new URL(url).pathname === "/content-index-latest.json") {
       return Response.json({
         filename: "content-index.12345678.json",
         hash: "12345678",

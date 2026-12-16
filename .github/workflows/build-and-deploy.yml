@@ -341,24 +341,8 @@ jobs:
             --cache-control="public, max-age=60, must-revalidate"
       - name: Verify dev site
         if: steps.config.outputs.ready == 'true'
-        run: |
-          set -euo pipefail
-          origin=https://dev.briananderson.xyz
-          curl --fail --retry 4 --retry-all-errors --retry-delay 5 "$origin/" >/dev/null
-          # A 200 alone could be the previous site. Allow the 60-second pointer cache to expire.
-          pointer=content-index-latest.json
-          for attempt in {1..8}; do
-            if curl -fsS --max-time 15 "$origin/$pointer" | cmp -s "site/build/$pointer" -; then
-              break
-            fi
-            if [[ "$attempt" == 8 ]]; then
-              echo "Dev is not serving the content index from this build" >&2
-              exit 1
-            fi
-            sleep 10
-          done
-          filename=$(jq -er '.filename' "site/build/$pointer")
-          curl -fsS --retry 3 --max-time 30 "$origin/$filename" | cmp "site/build/$filename" -
+        working-directory: site
+        run: node scripts/verify-release.mjs dev
       - name: Report live browser security headers
         if: steps.config.outputs.ready == 'true'
         continue-on-error: true

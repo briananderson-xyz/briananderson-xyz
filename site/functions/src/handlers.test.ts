@@ -57,7 +57,7 @@ test('warm instances refresh the pointer after a static upload', async (t) => {
 	t.mock.method(globalThis, 'fetch', async (url: string) => {
 		requests.push(url);
 		const filename = 'content-index.' + hash + '.json';
-		if (url.endsWith('/content-index-latest.json')) {
+		if (url.endsWith('/content-index-latest.json?minute=' + Math.floor(now / 60_000))) {
 			return Response.json({ filename, hash, buildDate: '2026-12-15T00:00:00Z' });
 		}
 		assert.ok(url.endsWith('/' + filename));

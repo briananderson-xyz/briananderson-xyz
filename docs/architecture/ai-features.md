@@ -73,7 +73,9 @@ identical inputs produce the same hash and files.
 | `content-index-latest.json` | Short-lived pointer to the current hash |
 | `content-index.json`        | Compatibility fallback                  |
 
-Warm API instances recheck the pointer after 60 seconds. Deployments upload immutable files
+Warm API instances recheck the pointer after 60 seconds. Each minute, all instances use a new
+shared query parameter on the pointer and fallback index so an older, longer cache lifetime
+cannot keep them on a previous release. Deployments upload immutable files
 before the pointer and HTML. The final sync retains previous hashed assets and indexes so older
 pages and cached pointers keep working. Retired generations require separate cleanup after
 their cache windows expire.
@@ -212,7 +214,7 @@ to GCS with cache policy applied by the build-and-deploy workflow.
 GitHub Actions authenticate with WIF through distinct planning, Terraform-apply, and application-
 deployment identities. A pull-request Terraform plan is review evidence only. The main workflow must
 check out the exact `GITHUB_SHA`, create a saved plan from that checkout, and apply that same file
-behind the protected `production` environment. Third-party Actions are pinned to full commit SHAs.
+behind the protected `terraform-apply` environment. Third-party Actions are pinned to full commit SHAs.
 
 Repository policy is enforced by:
 
@@ -223,6 +225,38 @@ pnpm run test:workflow-policy
 
 Provider-side production-environment reviewers, WIF bindings, Cloudflare activation, and analytics
 retention remain external checks.
+
+### Production releases and recovery
+
+Run **Deploy Production** on `main` with the current 40-character commit as `source_sha` and the
+full `image_ref` including `@sha256:…` from that commit's successful dev image publication.
+GitHub serializes runs. The `prod` job builds the site, checks the digest against the full commit
+tag, resolves the Cloud Run image and records the current service images.
+
+- Use `CHECK_PRODUCTION` to download the current public site, check its archive, unpack it and
+  compare the files with the live site. This rehearsal makes no production writes.
+- Use `DEPLOY_PRODUCTION` only when ready to publish. The job saves the backup before changing
+  either service, checks the services, then publishes the site with the content pointer last.
+  It verifies page titles, application assets, content indexes and security headers. API checks
+  and all selected AI scenarios must pass for enabled services. Disabled services must return
+  the expected disabled response.
+
+If publication or a subsequent check fails, the workflow attempts to restore the site and verifies
+the previous release. After any failed service rollout it attempts to redeploy both prior images.
+This restores image versions only. Preserve hashed assets and indexes in GCS for cached pages.
+
+If the runner stops before recovery finishes, first confirm no release is running and check the
+Cloud Run revisions for both services. For static recovery, download the trusted
+`previous-public-site-<run id>-<attempt>` artifact from the failed production run within seven days.
+Extract its archive and checksum files into a new empty directory and export that directory as
+`RUNNER_TEMP`. With production storage access and the failed run's source checkout, run the
+following commands. The restore replaces mutable files and removes pages added by the failed release.
+
+```bash
+cd site
+CONFIRMATION=DEPLOY_PRODUCTION bash scripts/production-static.sh restore
+node scripts/verify-release.mjs prod restored
+```
 
 ## Freshness
 

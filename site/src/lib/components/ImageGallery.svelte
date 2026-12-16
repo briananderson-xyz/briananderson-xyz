@@ -16,11 +16,10 @@
   let galleryElement: HTMLDivElement;
 
   onMount(() => {
-    // Linked images retain navigation. Images inside server-rendered markdown
-    // buttons use that button as their trigger; standalone prose images receive
-    // button semantics directly.
+    // The featured image is a working link before hydration. Other linked
+    // images keep their original destination and browser behavior.
     const imgElements = Array.from(galleryElement.querySelectorAll("img")).filter(
-      (img) => !img.closest("a") && Boolean(img.alt.trim())
+      (img) => !img.closest("a:not([data-gallery-preview])") && Boolean(img.alt.trim())
     );
     images = Array.from(imgElements).map((img) => img.src);
     imageAlts = Array.from(imgElements).map((img) => img.alt.trim());
@@ -29,7 +28,8 @@
 
     imgElements.forEach((img, index) => {
       const existingButton = img.closest<HTMLButtonElement>("button");
-      const trigger: HTMLElement = existingButton ?? img;
+      const preview = img.closest<HTMLAnchorElement>("a[data-gallery-preview]");
+      const trigger: HTMLElement = existingButton ?? preview ?? img;
       const previousCursor = trigger.style.cursor;
       const previousTabindex = trigger.getAttribute("tabindex");
       const previousRole = trigger.getAttribute("role");
@@ -39,8 +39,14 @@
         currentIndex = index;
         lightboxOpen = true;
       };
+      const handleClick = (event: MouseEvent) => {
+        if (preview && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+        event.preventDefault();
+        open();
+      };
       const handleKeydown = (event: KeyboardEvent) => {
-        if (event.key === "Enter" || event.key === " ") {
+        // Enter already dispatches a native click on links.
+        if ((!preview && event.key === "Enter") || event.key === " ") {
           event.preventDefault();
           open();
         }
@@ -50,11 +56,11 @@
       if (!existingButton) {
         trigger.setAttribute("tabindex", "0");
         trigger.setAttribute("role", "button");
-        trigger.setAttribute("aria-label", `Open image: ${img.alt.trim()}`);
+        if (!preview) trigger.setAttribute("aria-label", `Open image: ${img.alt.trim()}`);
         trigger.addEventListener("keydown", handleKeydown);
       }
       trigger.setAttribute("data-image-gallery-trigger", "true");
-      trigger.addEventListener("click", open);
+      trigger.addEventListener("click", handleClick);
 
       cleanup.push(() => {
         trigger.style.cursor = previousCursor;
@@ -62,7 +68,7 @@
         restoreAttribute(trigger, "role", previousRole);
         restoreAttribute(trigger, "aria-label", previousLabel);
         restoreAttribute(trigger, "data-image-gallery-trigger", previousTrigger);
-        trigger.removeEventListener("click", open);
+        trigger.removeEventListener("click", handleClick);
         trigger.removeEventListener("keydown", handleKeydown);
       });
     });

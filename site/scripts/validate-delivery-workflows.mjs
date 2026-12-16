@@ -30,6 +30,7 @@ function acceptsProductionBinding({ sourceSha, imageRef, tagDigest }) {
   return Boolean(digest && tagDigest === digest);
 }
 
+const staticScript = await readFile(join(siteRoot, "scripts/production-static.sh"), "utf8");
 const automatic = await loadWorkflow(automaticPath);
 const production = await loadWorkflow(productionPath);
 const terraformPr = await loadWorkflow(terraformPrPath);
@@ -50,10 +51,16 @@ for (const [name, { source }] of [
     name + " deployment must check both service responses"
   );
   const sync = source.split("gcloud storage rsync site/build/ ").at(1)?.split("\n      - ")[0];
-  const exclude = sync?.match(/--exclude='([^']+)'/)?.[1];
+  const exclude =
+    name === "dev"
+      ? sync?.match(/--exclude='([^']+)'/)?.[1]
+      : staticScript.match(/^separate='([^']+)'/m)?.[1];
   const preserved = exclude && new RegExp(exclude);
   expect(
-    source.includes("rsync site/build/_app/immutable ") &&
+    (name === "dev"
+      ? source.includes("rsync site/build/_app/immutable ")
+      : staticScript.includes('rsync "$dir/_app/immutable"') &&
+        staticScript.includes('--exclude="$separate"')) &&
       preserved &&
       [
         "_app/immutable/nodes/a.js",
@@ -285,7 +292,7 @@ for (const job of [devServices, production.workflow.jobs?.["deploy-production"]]
 }
 const resolutionIndex = production.source.indexOf(resolverCommand);
 const cloudRunReadIndex = production.source.indexOf("gcloud run services describe");
-const staticMutationIndex = production.source.indexOf("gcloud storage rsync");
+const staticMutationIndex = production.source.indexOf("bash scripts/production-static.sh publish");
 expect(
   tagResolutionIndex >= 0 &&
     provenanceComparisonIndex > tagResolutionIndex &&
@@ -362,6 +369,73 @@ expect(
     tagDigest: fixtureDigest
   }),
   "production provenance policy must reject a shortened source tag"
+);
+
+const prodSteps = production.workflow.jobs["deploy-production"].steps;
+const prodStep = (id) => prodSteps.find((step) => step.id === id);
+const releaseOrder = [
+  "release",
+  "snapshot",
+  "backup",
+  "deploy",
+  "verify",
+  "publish",
+  "live",
+  "behavior",
+  "restore"
+];
+expect(
+  production.workflow.concurrency?.group === "production-release" &&
+    production.workflow.concurrency["cancel-in-progress"] === false &&
+    releaseOrder.every(
+      (id, i) =>
+        prodStep(id) &&
+        !prodStep(id)["continue-on-error"] &&
+        (!i || prodSteps.indexOf(prodStep(id)) > prodSteps.indexOf(prodStep(releaseOrder[i - 1])))
+    ),
+  "Serialize production deployments and keep recovery after all release checks"
+);
+expect(
+  prodStep("snapshot").run === "bash scripts/production-static.sh snapshot" &&
+    prodStep("backup").uses.startsWith("actions/upload-artifact@") &&
+    prodStep("backup").with["if-no-files-found"] === "error" &&
+    prodStep("deploy").if ===
+      "inputs.confirmation == 'DEPLOY_PRODUCTION' && steps.backup.outcome == 'success'" &&
+    prodStep("verify").if === "steps.deploy.outcome == 'success'" &&
+    prodStep("publish").if === "steps.verify.outcome == 'success'" &&
+    prodStep("publish").run === "bash scripts/production-static.sh publish",
+  "Require explicit publication and a saved backup before production writes"
+);
+expect(
+  prodStep("live").run.includes("node scripts/verify-release.mjs prod") &&
+    devSite.steps.some((step) => step.run === "node scripts/verify-release.mjs dev") &&
+    prodStep("live").if === "steps.publish.outcome == 'success'" &&
+    prodStep("behavior").if ===
+      "steps.live.outcome == 'success' && (steps.verify.outputs.chat_disabled != 'true' || steps.verify.outputs.fitfinder_disabled != 'true')" &&
+    prodStep("behavior").env.AI_EVAL_BASE_URL === "https://api.briananderson.xyz" &&
+    prodStep("behavior").env.SITE_URL === "https://api.briananderson.xyz" &&
+    prodStep("behavior").env.AI_EVAL_MIN_PASS_RATE === "1.00" &&
+    prodStep("behavior").run.includes("pnpm run test:api") &&
+    prodStep("behavior").run.includes("pnpm run test:ai:evals:smoke"),
+  "Check deployed assets and every enabled production AI service"
+);
+expect(
+  prodStep("restore").if.includes("failure()") &&
+    prodStep("restore").if.includes("steps.publish.outcome") &&
+    prodStep("restore").run === "bash scripts/production-static.sh restore" &&
+    prodSteps.some(
+      (step) =>
+        step.if?.includes("steps.deploy.outcome") &&
+        step.if.includes("failure()") &&
+        step.run.includes("PREVIOUS_CHAT_IMAGE") &&
+        step.run.includes("PREVIOUS_FIT_IMAGE")
+    ) &&
+    prodSteps.some(
+      (step) =>
+        step.if?.includes("steps.restore.outcome == 'success'") &&
+        step.run === "node scripts/verify-release.mjs prod restored"
+    ),
+  "Failed releases must restore the site, roll back both APIs and verify recovery"
 );
 
 for (const [jobName, job] of Object.entries(production.workflow.jobs ?? {})) {

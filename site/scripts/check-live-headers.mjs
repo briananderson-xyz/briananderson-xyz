@@ -13,7 +13,8 @@ await Promise.all(
     const expected = path === "/header-check-404/" ? 404 : 200;
     const problems = [];
     try {
-      const response = await fetch(origin + path, {
+      // A previously missing page can have a cached 404 from the prior release.
+      const response = await fetch(origin + path + "?headers=" + Date.now(), {
         redirect: "manual",
         signal: AbortSignal.timeout(15000)
       });
