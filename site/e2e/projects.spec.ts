@@ -36,6 +36,36 @@ test.describe("Projects List", () => {
     await expect(page.locator('[data-project-slug="boo-agent-scheduler"]')).toHaveCount(0);
   });
 
+  test("filters wait for shared URL settings before accepting input", async ({ page }) => {
+    let resume!: () => void;
+    const loading = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    await page.route("**/_app/immutable/**/*.js", async (route) => {
+      await loading;
+      await route.continue();
+    });
+
+    const variant = page.getByLabel("Variant");
+    const compare = page.locator('input[name="compare"]').first();
+    try {
+      await page.goto("/projects/?v=builder", { waitUntil: "commit" });
+      await expect(variant).toBeDisabled();
+      await expect(page.getByLabel("Skill / topic")).toBeDisabled();
+      await expect(page.getByLabel("Outcome")).toBeDisabled();
+      await expect(page.getByLabel("Project type")).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Clear filters" })).toBeDisabled();
+      await expect(compare).toBeDisabled();
+    } finally {
+      resume();
+    }
+    await expect(variant).toBeEnabled();
+    await expect(variant).toHaveValue("builder");
+    await expect(compare).toBeEnabled();
+    await variant.selectOption("ops");
+    await expect(page).toHaveURL(/\/projects\/\?v=ops$/);
+  });
+
   test("caps comparison at three and restores the accessible table", async ({ page }) => {
     await page.goto("/projects/");
     const choices = page.locator('input[name="compare"]');

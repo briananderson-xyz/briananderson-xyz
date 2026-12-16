@@ -153,6 +153,7 @@
       </div>
       <button
         type="button"
+        disabled={!queryReady}
         class="font-mono text-sm text-skin-accent underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-skin-accent"
         onclick={clearFilters}>Clear filters</button
       >
@@ -163,6 +164,7 @@
         Variant
         <select
           name="v"
+          disabled={!queryReady}
           value={filters.variant}
           onchange={(event) => updateFilter("variant", event)}
           class="w-full min-w-0 max-w-full rounded border border-skin-border bg-skin-page px-3 py-2 text-skin-base focus:border-skin-accent focus:outline-none"
@@ -177,6 +179,7 @@
         Skill / topic
         <select
           name="skill"
+          disabled={!queryReady}
           value={filters.skill}
           onchange={(event) => updateFilter("skill", event)}
           class="w-full min-w-0 max-w-full rounded border border-skin-border bg-skin-page px-3 py-2 text-skin-base focus:border-skin-accent focus:outline-none"
@@ -191,6 +194,7 @@
         Outcome
         <select
           name="outcome"
+          disabled={!queryReady}
           value={filters.outcome}
           onchange={(event) => updateFilter("outcome", event)}
           class="w-full min-w-0 max-w-full rounded border border-skin-border bg-skin-page px-3 py-2 text-skin-base focus:border-skin-accent focus:outline-none"
@@ -205,6 +209,7 @@
         Project type
         <select
           name="type"
+          disabled={!queryReady}
           value={filters.type}
           onchange={(event) => updateFilter("type", event)}
           class="w-full min-w-0 max-w-full rounded border border-skin-border bg-skin-page px-3 py-2 text-skin-base focus:border-skin-accent focus:outline-none"
@@ -216,7 +221,7 @@
         </select>
       </label>
     </div>
-    <button type="submit" class="sr-only">Apply project filters</button>
+    <button type="submit" class="sr-only" disabled={!queryReady}>Apply project filters</button>
     <noscript>
       <p class="mt-4 text-sm text-skin-muted">
         Filtering and comparison require JavaScript. The complete project list remains available
@@ -357,7 +362,8 @@
               name="compare"
               value={p.slug}
               checked={compared.includes(p.slug)}
-              disabled={!compared.includes(p.slug) && compared.length >= MAX_COMPARED_PROJECTS}
+              disabled={!queryReady ||
+                (!compared.includes(p.slug) && compared.length >= MAX_COMPARED_PROJECTS)}
               onchange={(event) =>
                 toggleComparison(p.slug, (event.currentTarget as HTMLInputElement).checked)}
               class="h-4 w-4 accent-[rgb(var(--color-accent))]"
