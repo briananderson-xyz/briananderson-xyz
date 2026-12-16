@@ -261,15 +261,27 @@ tests:
     assert:
       - type: javascript
         value: |
-          const lower = output.toLowerCase();
-          // Count a project once even when the answer includes several of its aliases.
+          // Count each project once. Ordinary words like "flow" and "survey"
+          // need a portfolio title, a qualified name or a matching project link.
+          const visible = output.toLowerCase().replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+            if (label === 'kontour ai' && /^(?:https:\/\/(?:dev\.)?briananderson\.xyz)?\/projects\/kontour\/?$/.test(url)) {
+              return 'kontour overview';
+            }
+            const project = url.match(/^(?:https:\/\/(?:dev\.)?briananderson\.xyz)?\/projects\/kontour-([a-z]+)\/?$/);
+            return project && project[1] === label ? 'kontour ' + label : label;
+          });
           const projects = [
-            /\bstation\b/, /\bcampfit\b/, /\bboo\b/, /mqtt recorder/, /tax workspace/,
-            /stallion/, /kiro/, /trident|golden paths?/, /cloud enablement|\bicds\b/,
-            /ordering platform|e-commerce ordering/, /fairview/, /fill in my blank/,
-            /proveit/, /kontour (?:flow|survey|surface|veritas|console)/
+            /\bstation\b/, /\bcampfit\b/, /\bboo\b/, /\bmqtt[- ]recorder\b/, /\btax[- ]workspace\b/,
+            /\bstallion\b/, /\bkiro\b/, /\btrident\b|\bgolden paths?\b/, /cloud enablement|\bicds\b/,
+            /ordering platform|e-commerce ordering/, /\bfairview\b/, /fill in my blank/, /\bproveit\b/,
+            /\bkontour console\b|\bconsole: finding the check/,
+            /\bkontour survey\b|\bsurvey: reviewing a field/,
+            /\bkontour surface\b|\bsurface: when does a verified fact/,
+            /\bkontour veritas\b|\bveritas: which checks/,
+            /\bkontour flow\b(?! agents)|\bflow: resuming a change/,
+            /\bflow agents\b/, /\bkontour overview\b/
           ];
-          return projects.filter((pattern) => pattern.test(lower)).length >= 2;
+          return projects.filter((pattern) => pattern.test(visible)).length >= 2;
       - type: llm-rubric
         threshold: 4
         rubric: |
