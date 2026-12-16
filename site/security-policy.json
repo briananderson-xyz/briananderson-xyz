@@ -15,7 +15,9 @@
         "'self'",
         "'unsafe-inline'",
         "https://app.posthog.com",
-        "https://*.posthog.com"
+        "https://*.posthog.com",
+        "https://static.cloudflareinsights.com/beacon.min.js",
+        "https://static.cloudflareinsights.com/beacon.min.js/"
       ],
       "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],

@@ -133,6 +133,11 @@ The required HTTP response headers are:
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy`
 
+Cloudflare injects Web Analytics on proxied pages. The script policy allows the beacon file
+and its versioned paths on `static.cloudflareinsights.com`. The beacon posts measurements
+to the same origin at `/cdn-cgi/rum`. Keep the website and DNS repository policies in sync
+when changing these sources. A stricter HTML policy still blocks a script allowed by the edge.
+
 Static HTML includes only the safe meta-policy subset as defense in depth. HSTS, nosniff,
 permissions policy, and CSP `frame-ancestors` require HTTP headers. The CSP currently documents its
 inline-script/style exceptions because SvelteKit hydration, JSON-LD, and existing styles need them;

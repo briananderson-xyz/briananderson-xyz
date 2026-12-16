@@ -11,7 +11,7 @@
         "headers": {
           "Content-Security-Policy": {
             "operation": "set",
-            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://app.posthog.com https://*.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.briananderson.xyz https://api-dev.briananderson.xyz https://app.posthog.com https://*.posthog.com wss://*.posthog.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'"
+            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://app.posthog.com https://*.posthog.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.briananderson.xyz https://api-dev.briananderson.xyz https://app.posthog.com https://*.posthog.com wss://*.posthog.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'"
           },
           "Strict-Transport-Security": {
             "operation": "set",
