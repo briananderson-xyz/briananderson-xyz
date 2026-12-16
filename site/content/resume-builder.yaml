@@ -11,8 +11,8 @@ location: Denver, CO
 summary: >
   I build web, mobile and cloud applications. Over more than 15 years that’s included
   iOS games, ordering systems and tools for other developers. At AWS I build prototypes
-  with customers. Outside work I started Kontour AI, where we’re building Station to
-  review code changes alongside the checks that ran. I also built CampFit, a Denver
+  with customers. Outside work I started Kontour AI, where I’m building Station to
+  review code changes alongside the checks that ran. I also built CampFit, a Colorado
   camp directory that pairs AI extraction with human review.
 skills:
   Frontend & Mobile:
@@ -24,6 +24,8 @@ skills:
       url: https://www.typescriptlang.org/
     - name: iOS (Swift)
       url: https://developer.apple.com/
+    - name: Rust
+      url: https://www.rust-lang.org/
     - name: Android (Java)
       url: https://developer.android.com/
   Backend & APIs:
@@ -84,80 +86,78 @@ experience:
   - role: Enterprise Solutions Architect
     company: Amazon Web Services
     location: Denver, CO
-    description: Building Agentic AI platforms, developer tooling, and customer-facing prototypes.
+    description: I build and test tools for customer support, AI agents and the developers who run them.
     highlights:
-      - text: "Agentic AI Platform (Stallion): Built a full-stack AI agent platform from scratch with a React/TypeScript UI, Hono API layer, Tauri desktop wrapper, manifest-driven plugins, and MCP tool orchestration. Added OpenTelemetry and Prometheus/Grafana instrumentation so agent behavior, cost, and reliability could be observed instead of guessed."
+      - text: "Built Stallion with React, TypeScript, Hono and Tauri. Added plugins to start and stop MCP servers and used OpenTelemetry to see which calls made a run slow or expensive."
         link: /projects/stallion-agent-platform/
-      - text: "Agentic Developer Tooling (Kiro): Top 0.03% of global Kiro CLI usage, as of April 2026. Built agent workflows that standardized ideation, implementation, and verification loops, reduced personal admin overhead by ~4 hours/week, and used promptfoo evals to harden prompts before release."
+      - "Built an Amazon Connect prototype that let callers send photos by text while speaking with support. The person troubleshooting the problem could see what the caller was describing."
+      - text: "Separated AWS documentation lookups from coding tasks in Kiro and used promptfoo to catch conflicting instructions before release."
         link: /projects/kiro-agent-workflows/
-      - "Enterprise Architecture (SAP Integration): Guided a global manufacturer through architecting AWS infrastructure for a Document Management System integrated with SAP ERP, implementing infrastructure as code, private VPC with VPC endpoints, and S3 gateway patterns for scalability, resiliency, and cost efficiency."
-      - "Customer Solution Prototyping (Amazon Connect): Built a working prototype for a global manufacturer demonstrating Amazon Connect's extensibility, including a secure SMS image-upload integration and multi-threaded conversation support to address visual troubleshooting and extended support hour requirements."
-      - "Industrial Data Prototype (ProveIT, early 2026): Helped build a one-time Concept Reply conference demonstration using simulated manufacturing streams, MQTT/UNS, and Bedrock/AgentCore for persona-specific dashboards and SOP-grounded troubleshooting."
+      - "Helped a manufacturer design a private network and S3 access for a document system connected to SAP. Worked with executives on a multiyear migration plan."
+      - text: "Helped build ProveIT, a one-time demo with Concept Reply using simulated factory data. Led a workshop on how MQTT streams and operating procedures informed Bedrock and AgentCore responses."
+        link: /projects/proveit-industrial-ai/
     start_date: September 2024
   - role: Technical Director
     company: Valtech | Kin + Carta
     location: Denver, CO
-    description: Hands-on technical leadership for credit card application modernization.
+    description: Led a four-person team moving credit card applications to OpenShift.
     highlights:
-      - "Application Migration: Lead Architect responsible for migrating 14 core credit card applications from legacy Websphere to OpenShift, refactoring Java Spring Boot services and implementing Helm-based deployments with zero downtime."
-      - "Testing Excellence: Implemented TDD practices and automated testing guardrails, significantly reducing production bugs and increasing deployment confidence for the engineering team."
-      - "Integration Development (Discover Financial): Integrated Helm Charts on top of OpenShift, establishing best practices across the organization for establishing SLIs/SLOs with Datadog/Instana and high availability/scalability with Kubernetes."
+      - text: "Refactored Java Spring Boot services and built Helm deployments for a six-month migration of 14 credit card applications to OpenShift."
+        link: /projects/openshift-migration/
+      - "Added automated tests to the deployment pipeline and standardized how services reported to Datadog and Instana."
     start_date: March 2024
     end_date: September 2024
   - role: Senior Technical Principal
     company: Kin + Carta
     location: Denver, CO
-    description: Built CI/CD tooling for a bank and developer infrastructure for a food distributor.
+    description: Led work on a bank’s delivery pipeline and a food distributor’s cloud platform.
     highlights:
-      - text: "CI/CD Platform Engineering (Discover Financial): Built the integration layer for the Trident pipeline, a standardized CI/CD framework spanning 5,000+ applications. Defined Golden Paths and integration playbooks, implemented AWS integration via Kubernetes Operators, and established CD pipeline strategies (canary, blue/green). Resulted in a 90% reduction in deployment lead time."
+      - text: "Led the integration work on Discover’s Trident pipeline. Teams using the shared deployment process cut lead time by 90%. Valtech estimates $30M in savings across the program."
         link: /projects/discover-trident/
-      - text: "Cloud Developer Platform (Gordon Food Service): Built the enterprise 'Golden Path' developer platform, implementing self-service project scaffolding that automated CI/CD setup across GitLab, SonarCloud, NexusIQ, and Apigee."
+      - text: "Built Terraform modules and reusable pipelines for Gordon Food Service so teams could set up GitLab, SonarCloud, NexusIQ and Apigee for a new project."
         link: /projects/gfs-cloud-enablement/
-      - "Enterprise Applications (Gordon Food Service): Lead architect in developing a comprehensive library of shared Terraform modules and Liquibase patterns, enabling consistent infrastructure provisioning across all product teams."
-      - text: "Data Modernization (Gordon Food Service): Built the data normalization pipelines (Dataflow) and domain access API layer (GKE) for ICDS (Integrated Consumption Data Store), centralizing fragmented data into BigQuery and replacing one-off data duplication patterns across core financial workflows."
+      - text: "Led development of a shared finance data store. Dataflow jobs loaded BigQuery and an API on GKE let teams retire separate copies of the same data."
         link: /projects/gfs-cloud-enablement/
     start_date: February 2020
     end_date: March 2024
   - role: Technical Principal
     company: Solstice | Kin + Carta
     location: Denver, CO
-    description: Built high-concurrency e-commerce platform and mobile applications.
+    description: Designed an ordering system that kept using mainframe inventory during the move to Google Cloud.
     highlights:
-      - text: "E-Commerce Platform: Built a high-concurrency ordering platform using Angular frontend and Java Spring Boot microservices, integrating Firestore for real-time updates, Pub/Sub for event streaming, and Memorystore (Redis) for caching. Achieved 8-9 production deployments per day via Spinnaker while scaling the engineering team to 60+ developers."
+      - text: "Built Java Spring Boot services for an Angular ordering system on GKE. Used Firestore for real-time updates, Pub/Sub for events and Memorystore for caching."
         link: /projects/gfs-ordering-platform/
-      - "Mobile Architect & CI/CD: Engineered a data-rich native Android application for a major agriculture client, integrating complex mapping features with Mapbox to visualize satellite and drone imagery. Built and deployed a comprehensive Continuous Delivery pipeline from scratch using Fastlane, Jenkins, and Docker, automating parallel builds for iOS and Android. Implemented automated testing via AWS Device Farm and static analysis with SonarQube, significantly reducing deployment friction and ensuring code quality across platforms."
-      - "Innovation Leadership: Engineered an internal DevOps framework for standardized distribution of Android, iOS, and Cordova Hybrid applications. Reduced release overhead from 4 weeks to 1 week for 6 production-supported applications via Fabric Beta."
+      - "Led Android development for a field mapping app that combined drone and satellite imagery with a nitrogen simulation. Automated Android and iOS testing with AWS Device Farm."
+      - "Built a release process for six mobile apps that cut distribution time from four weeks to one."
     start_date: January 2017
     end_date: February 2020
   - role: Senior Technical Consultant
     company: Solstice | Kin + Carta
     location: Chicago, IL
-    description: Built native mobile apps and experiential commerce prototypes.
+    description: Led mobile engineering and helped clients plan upgrades to existing applications.
     highlights:
-      - "iOS & Android Development: Built native iOS and Android applications for a Global Fast Food enterprise, implementing complex user flows and ServiceNow backend integrations."
-      - "Modernization Roadmaps: Led technical sales engagements for fleet management clients, performing architectural audits and delivering strategic roadmaps to modernize legacy platforms."
-      - "R&D Prototyping: Built experiential commerce prototypes using Raspberry Pi (Flask backend), Amazon Echo (voice UI), and Oculus Rift (Unity 3D) for demonstration at industry conferences."
-      - "Location-Based Features: Implemented iBeacon (BLE) proximity detection and Parse real-time messaging for a high-traffic healthcare conference application."
+      - "Led iOS and Android work for a restaurant chain, including the connection to ServiceNow. Reviewed fleet management applications with clients planning to replace legacy systems."
+      - "Built conference prototypes with Raspberry Pi, Oculus Rift and Amazon Echo. Used Bluetooth beacons and Parse for location-based messages in a healthcare conference app."
     start_date: July 2015
     end_date: January 2017
   - role: Technical Consultant
     company: Solstice
     location: Chicago, IL
-    description: Built web and hybrid mobile applications for enterprise clients.
+    description: Built native mobile apps and web storefronts.
     highlights:
-      - "Product Delivery: Sole developer and architect for a premium Swift iOS application for an executive society. Separately, built an AngularJS e-commerce platform for a food distributor with automated deployment via Octopus Deploy, and architected reusable WebView components to share data visualization across native mobile platforms for a wealth management client."
+      - "Built a Swift app for an executive society as the sole developer. Delivered an AngularJS storefront for a food distributor and shared chart components across native apps for a wealth manager."
     start_date: April 2014
     end_date: July 2015
   - role: Technical Analyst
     company: Solstice Mobile
     location: Chicago, IL
-    description: Built core mobile banking features for iOS.
+    description: Built mobile banking features for iOS.
     highlights:
-      - "Mobile Banking: Shipped Photo Check Deposit and Scheduled Payments features for a large financial services client, including camera integration, image processing, and a full home screen refactor using Auto Layout."
+      - "Shipped mobile check deposit and scheduled payments for a financial services client. Rebuilt the iOS home screen with Auto Layout."
     start_date: June 2013
     end_date: April 2014
 early-career:
-  - role: Web Developer
+  - role: Web Developer and Database Management
     company: Space Science and Engineering Center
     location: Madison, WI
     start_date: June 2010
@@ -185,7 +185,7 @@ certificates:
     url: https://www.credly.com/badges/2c2f5a84-069f-4586-80cd-a469e710ddb0
     start_date: January 2025
     end_date: January 2028
-  - name: Google Cloud Professional Architect
+  - name: Google Cloud Professional Architect (expired)
     url: https://www.credly.com/badges/94d91931-c3cf-42d8-8cbf-48689dba91db
     start_date: May 2018
     end_date: May 2020

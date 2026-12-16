@@ -23,10 +23,7 @@
     if (!data?.html || !data?.metadata) return "";
 
     const canonicalUrl = `${siteUrl}/projects/${page.params.slug}/`;
-    const keywordsList = [
-      ...(data.metadata.tags || []),
-      ...(data.metadata.keywords || [])
-    ];
+    const keywordsList = [...(data.metadata.tags || []), ...(data.metadata.keywords || [])];
 
     const creativeWorkJsonLd = {
       "@context": "https://schema.org",
@@ -34,7 +31,8 @@
       name: data.metadata.title,
       headline: data.metadata.title,
       description: data.metadata.summary || data.metadata.title,
-      datePublished: data.metadata.date,
+      temporalCoverage: data.metadata.period,
+      dateModified: data.metadata.updated,
       author: {
         "@type": "Person",
         name: "Brian Anderson",

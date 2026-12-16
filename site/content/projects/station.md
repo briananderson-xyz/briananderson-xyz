@@ -1,6 +1,7 @@
 ---
 title: "Station by Kontour AI"
 date: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "An open-source workspace for coding agents. Start a task on your computer, answer questions from a paired phone and review the diff alongside the checks that ran."
 tags: ["DeveloperTooling", "AgenticAI", "TypeScript", "Builder", "Ops", "OpenSource"]
@@ -11,6 +12,17 @@ projectType: "Developer platform"
 featuredImage: "/projects/station/trail-notes.webp"
 featuredImageAlt: "Station’s diff view showing a change from net elevation to the sum of uphill climbs"
 featuredImageCaption: "Trail Notes, the sample project on Kontour’s site. This change was made by hand in Station Nightly on December 12, 2026."
+visualArchive:
+  images:
+    - path: "/projects/station/route.webp"
+      alt: "Summit Loop elevation profile in Station with climbs of 120 and 40 meters"
+      caption: "The route starts and ends at 810 meters. The two climbs add up to 160."
+    - path: "/projects/station/tests.webp"
+      alt: "Three test cases for the loop, a descent and a flat trail"
+      caption: "These are the test definitions. The loop should return 160, the other trails zero."
+    - path: "/projects/station/plan.webp"
+      alt: "The task’s acceptance criteria in a narrow browser window"
+      caption: "The same task plan in a phone-sized browser."
 links:
   - label: "Station Nightly"
     url: "https://station.kontourai.io/"
@@ -34,7 +46,7 @@ person can judge for themselves.
 
 ## Keeping the work together
 
-Station is the workspace we’re building at Kontour. A project holds a repository. A task keeps
+Station is the workspace I’m building at Kontour. A project holds a repository. A task keeps
 the plan, conversations, files and results together across sessions. I can ask Claude Code or
 Codex to work on a change, read the patch, and follow up in the same task.
 
@@ -48,8 +60,14 @@ With Task review enabled, a configured workflow can attach check results to the 
 independent review, Station records the commits the reviewer compared. If the reviewer stops
 early with an empty list of findings, the task shows **Review incomplete**.
 
-The distinction also affects how we test Station itself. I wrote about
-[why a passing check can expire before you commit](/blog/which-code-did-the-tests-run-against/).
+In the sample, Summit Loop climbs 120 meters, drops, then climbs another 40.
+The test file in the gallery below expects 160. A downhill trail and a flat trail
+should both give zero. Those examples tell me what the author meant to check.
+I still want to know which version of the code ran.
+
+Suppose I run the tests, then add a third climb to the loop. That earlier result
+still covers the two-climb version. I wrote about [how I handle that change when
+testing Station itself](/blog/which-code-did-the-tests-run-against/).
 
 ## Building outside the core app
 

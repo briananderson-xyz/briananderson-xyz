@@ -10,7 +10,7 @@ export const GET = async () => {
     "/blog",
     "/projects",
     "/interests",
-    "/following",
+    "/now",
     "/proof",
     "/trace-one-answer",
     "/resume",

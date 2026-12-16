@@ -30,7 +30,7 @@
 
   // Starter prompts shown when the chat is empty, to signal what visitors can ask.
   const STARTER_QUESTIONS = [
-    "What's Brian's experience with AI?",
+    "What did Brian build at Kontour AI?",
     "Tell me about CampFit",
     "What's his leadership background?",
     "Is he a fit for a role I'm hiring for?"

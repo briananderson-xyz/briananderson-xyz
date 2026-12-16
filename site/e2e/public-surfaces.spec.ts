@@ -37,8 +37,18 @@ test.describe("visitor-oriented secondary pages", () => {
       expect(llms).toContain(`${expectedSiteOrigin}${surface.path}`);
       expect(llmsFull).toContain(`${expectedSiteOrigin}${surface.path}`);
     }
+    const apiHost =
+      expectedSiteOrigin === "https://dev.briananderson.xyz"
+        ? "api-dev.briananderson.xyz"
+        : "api.briananderson.xyz";
+    expect(llms).toContain(`POST https://${apiHost}/mcp`);
+    expect(llms).toContain("AI Systems and Concepts");
+    expect(llms).toContain("AWS Certified Developer - Associate");
+    expect(llms).toContain("May 2018 – May 2020");
     expect(sitemap).not.toContain(`${expectedSiteOrigin}/ai-evals/`);
     expect(sitemap).not.toContain(`${expectedSiteOrigin}/uses/`);
+    expect(sitemap).toContain(`${expectedSiteOrigin}/now/`);
+    expect(sitemap).not.toContain(`${expectedSiteOrigin}/following/`);
   });
 
   test("site metadata uses the human-facing page names", async ({ page }) => {
@@ -80,7 +90,11 @@ for (const path of ["/", "/ops/", "/builder/"]) {
     await expect(main.getByRole("link", { name: "View résumé" })).toBeInViewport();
     await main.getByRole("button", { name: /show .* more/i }).click();
     await expect(main).not.toContainText(/Discover Financial|Gordon Food Service|Trident|0\.03%/i);
-    await expect(page.locator("footer a[href='/now/']")).toHaveCount(0);
+    const current = main.getByRole("navigation", { name: "Current projects" });
+    for (const route of ["/projects/station/", "/projects/campfit/", "/now/"]) {
+      const suffix = path === "/" ? "" : "?v=" + path.split("/")[1];
+      await expect(current.locator(`a[href="${route}${suffix}"]`)).toHaveCount(1);
+    }
   });
 }
 

@@ -14,7 +14,9 @@ export const load = async () => {
     };
   });
 
-  posts.sort((a, b) => (a.metadata.date > b.metadata.date ? -1 : 1));
+  posts.sort(
+    (a, b) => b.metadata.date.localeCompare(a.metadata.date) || a.route.localeCompare(b.route)
+  );
 
   return { posts };
 };

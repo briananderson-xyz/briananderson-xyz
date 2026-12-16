@@ -1,7 +1,7 @@
 ---
 title: "Flow Agents: Carrying a plan between coding tools"
 date: 2026-06-08
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "A coding assistant can resume a task from saved acceptance criteria, review notes and test results, even when the next session uses a different tool."
 tags:
@@ -47,6 +47,14 @@ links:
 
 If I hand a change from one coding assistant to another, the useful parts are usually small.
 What did I ask for? Which files changed? Which check failed? Where should the next session start?
+
+For the [search filter example](/projects/kontour-flow/), I’d want the next assistant
+to see a handoff like this.
+
+> The filter is implemented. Open the projects page, select Rust, reload and check
+> that Rust is still selected. The browser check is still outstanding.
+
+That’s enough to start testing. The next assistant can inspect the diff for details.
 
 Flow Agents saves those answers under `.kontourai/flow-agents/`. The Builder kit covers
 implementation and review. The Knowledge kit handles notes and curation. Each kit describes

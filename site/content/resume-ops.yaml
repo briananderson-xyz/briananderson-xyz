@@ -54,7 +54,7 @@ skills:
   AI Systems & Agent Reliability:
     - name: Amazon Bedrock
       url: https://docs.aws.amazon.com/bedrock/
-    - name: Agentcore
+    - name: AgentCore
       url: https://aws.amazon.com/bedrock/agentcore/
     - name: Model Context Protocol (MCP)
       url: https://modelcontextprotocol.io/
@@ -83,78 +83,79 @@ experience:
   - role: Enterprise Solutions Architect
     company: Amazon Web Services
     location: Denver, CO
-    description: Specializing in cloud-native transformation, infrastructure modernization, and platform reliability.
+    description: I help customers plan migrations and trace how AI applications behave when a request slows down or fails.
     highlights:
-      - "Customer Support Automation (Amazon Connect): Identified an operational gap for a global manufacturer and built a working prototype demonstrating multi-threaded conversation support and extended customer support hours. Personally engineered a secure SMS image-upload integration to showcase the platform's extensibility for visual troubleshooting workflows."
-      - "Enterprise Infrastructure & Migration (SAP Integration): Guided a global manufacturer through architecting secure AWS infrastructure for a Document Management System integrated with SAP ERP. Established best practices for infrastructure as code, private VPC architecture with VPC endpoints, and S3 gateway patterns for scalability, resiliency, and cost efficiency at scale. Led architectural discovery to establish migration roadmaps for broader legacy-to-cloud transitions."
-      - text: "AI Agent Observability (Stallion): Built a local-first AI agent platform and instrumented it with OpenTelemetry plus Prometheus/Grafana to trace agent behavior, surface cost and reliability signals, and make tool-driven workflows debuggable."
+      - "Helped a manufacturer design a private network and S3 access for a document system connected to SAP. Worked with executives on a multiyear migration plan."
+      - text: "Built Stallion to trace the time and cost of an agent run down to its individual tool calls with OpenTelemetry, Prometheus and Grafana."
         link: /projects/stallion-agent-platform/
-      - text: "Agentic Developer Tooling (Kiro): Top 0.03% of global Kiro CLI usage, as of April 2026. Built agent workflows for Kiro that standardized ideation-to-verification loops and used promptfoo-based evals to harden prompts and improve reliability before release."
+      - "Built an Amazon Connect prototype that let callers send photos by text while speaking with support. The person troubleshooting the problem could see what the caller was describing."
+      - text: "Separated AWS documentation lookups from coding tasks in Kiro and used promptfoo to catch conflicting instructions before release."
         link: /projects/kiro-agent-workflows/
-      - "Industrial IoT Prototype (ProveIT, early 2026): Helped build a one-time Concept Reply conference demonstration using simulated manufacturing data, MQTT/UNS, and a Bedrock/AgentCore layer for dashboards and SOP-grounded troubleshooting."
+      - text: "Helped build ProveIT, a one-time demo with Concept Reply using simulated factory data. Led a workshop on how MQTT streams and operating procedures informed Bedrock and AgentCore responses."
+        link: /projects/proveit-industrial-ai/
     start_date: September 2024
   - role: Technical Director
     company: Valtech | Kin + Carta
     location: Denver, CO
-    description: Led zero-downtime migration of mission-critical credit card applications from legacy Websphere and Pivotal Cloud Foundry (PCF) to OpenShift (OCP on AWS).
+    description: Led a four-person team moving credit card applications to OpenShift.
     highlights:
-      - "Zero-Downtime Migration: Orchestrated migration of 14 mission-critical Java SpringBoot credit card applications from legacy Websphere and Pivotal Cloud Foundry (PCF) to OpenShift (OCP on AWS), maintaining 100% availability throughout the transition."
-      - "CI/CD Transformation: Implemented trunk-based CI/CD and TDD mandates, reducing deployment cycles from monthly releases to multiple on-demand daily deployments while maintaining strict financial sector change management compliance with ServiceNow and LeanIX."
-      - "Observability Enablement: Standardized enterprise-wide integration patterns using Helm Charts, enabling consistency in application deployments and seamless adoption of Datadog and Instana for managing SLIs, SLOs, and error budgets across multiple delivery teams for unified production monitoring."
+      - text: "Moved 14 Java applications from WebSphere and Pivotal Cloud Foundry to OpenShift on AWS. Used active-active cutovers to keep the applications available during the migration."
+        link: /projects/openshift-migration/
+      - "Combined trunk-based development and automated tests with ServiceNow change controls. Teams could deploy several times a day after previously releasing monthly."
+      - "Standardized Datadog and Instana configuration in Helm charts so teams could track service levels and error budgets."
     start_date: March 2024
     end_date: September 2024
   - role: Senior Technical Principal
     company: Kin + Carta
     location: Denver, CO
-    description: Led CI/CD platform engineering for a bank and standardized cloud infrastructure for a food distributor.
+    description: Led work on a bank’s delivery pipeline and a food distributor’s cloud platform.
     highlights:
-      - text: "CI/CD & Platform Engineering (Discover Financial): Led the integration layer for the Trident pipeline, a standardized CI/CD framework spanning 5,000+ applications. Defined Golden Paths and integration playbooks for production adoption, identified gaps in monitoring and observability, implemented AWS integration via Kubernetes Operators, and established deployment strategies (canary, blue/green). Resulted in a 90% reduction in deployment lead time."
+      - text: "Led integration work on Discover’s Trident delivery pipeline. Added Kubernetes operators for AWS services and defined canary and blue/green rollout paths. Adopting teams cut deployment lead time by 90%."
         link: /projects/discover-trident/
-      - text: "Infrastructure as Code (Gordon Food Service): Developed a comprehensive library of shared Terraform Modules and Liquibase patterns to centralize product provisioning, ensuring infrastructure consistency, automated security compliance, budgetary guardrails, and CI/CD templates across GitLab, SonarCloud, NexusIQ, and Apigee to enable rapid, secure deployment cycles across all enterprise product teams."
+      - text: "Led the next phase of cloud adoption at Gordon Food Service. Built Terraform modules and pipeline templates so teams could provision their own environments with security checks in place."
         link: /projects/gfs-cloud-enablement/
-      - text: "Data Modernization (Gordon Food Service): Built ICDS (Integrated Consumption Data Store), normalizing fragmented data sources into a centralized BigQuery repository with Dataflow batch pipelines and a standardized API layer on GKE, eliminating duplicated data dependencies across consumer applications."
+      - text: "Led development of a shared finance data store. Dataflow jobs loaded BigQuery and an API on GKE let teams retire separate copies of the same data."
         link: /projects/gfs-cloud-enablement/
     start_date: February 2020
     end_date: March 2024
   - role: Technical Principal
     company: Solstice | Kin + Carta
     location: Denver, CO
-    description: Architected high-concurrency GKE platform achieving 8-9 daily production deployments.
+    description: Designed an ordering system that kept using mainframe inventory during the move to Google Cloud.
     highlights:
-      - text: "GKE Platform Operations: Architected and operated a high-concurrency ordering platform on Google Kubernetes Engine, integrating Firestore, Pub/Sub, and Memorystore (Redis) to handle massive traffic spikes with sub-second latency."
+      - text: "Kept orders flowing during the move to GKE. Used caching and circuit breakers to protect inventory lookups at peak times. Teams deployed an average of eight times a day using Spinnaker."
         link: /projects/gfs-ordering-platform/
-      - "Release Engineering: Achieved 8-9 production deployments per day via Spinnaker while scaling engineering team to 60+ developers."
-      - "Mobile CD Pipeline: Built a dual-platform continuous delivery pipeline using Fastlane, Jenkins, and Docker, integrating AWS Device Farm for automated testing across iOS and Android. Reduced release overhead for 6 production apps from 4 weeks to 1 week through pipeline automation."
+      - "Led Android development for a field mapping app that combined drone and satellite imagery with a nitrogen simulation. Automated Android and iOS testing with AWS Device Farm."
+      - "Built a release process for six mobile apps that cut distribution time from four weeks to one."
     start_date: January 2017
     end_date: February 2020
   - role: Senior Technical Consultant
     company: Solstice | Kin + Carta
     location: Chicago, IL
-    description: Led infrastructure modernization and platform architecture for enterprise clients.
+    description: Led mobile engineering and helped clients plan upgrades to existing applications.
     highlights:
-      - "Enterprise Integration: Served as Solution Architect for native iOS and Android applications, designing complex backend integrations with ServiceNow and enterprise middleware systems."
-      - "Infrastructure Modernization: Led technical assessments for fleet management clients, performing architectural audits and delivering strategic roadmaps for legacy platform modernization."
-      - "R&D Innovation: Spearheaded R&D projects involving Raspberry Pi (Flask), IoT devices, and Amazon Echo to prototype next-generation experiential commerce platforms."
+      - "Led iOS and Android work for a restaurant chain, including the connection to ServiceNow. Reviewed fleet management applications with clients planning to replace legacy systems."
+      - "Built conference prototypes with Raspberry Pi, Oculus Rift and Amazon Echo. Used Bluetooth beacons and Parse for location-based messages in a healthcare conference app."
     start_date: July 2015
     end_date: January 2017
   - role: Technical Consultant
     company: Solstice
     location: Chicago, IL
-    description: Implemented automated deployment pipelines and hybrid application architectures.
+    description: Built native mobile apps and web storefronts.
     highlights:
-      - "Product Delivery: Sole developer and architect for a premium Swift iOS application for an executive society. Separately, built an AngularJS e-commerce platform for a food distributor with automated deployment via Octopus Deploy, and architected reusable WebView components to share data visualization across native mobile platforms for a wealth management client."
+      - "Built a Swift app for an executive society as the sole developer. Delivered an AngularJS storefront for a food distributor and shared chart components across native apps for a wealth manager."
     start_date: April 2014
     end_date: July 2015
   - role: Technical Analyst
     company: Solstice Mobile
     location: Chicago, IL
-    description: Delivered production mobile features for financial services in agile sprints.
+    description: Built mobile banking features for iOS.
     highlights:
-      - "Feature Delivery: Shipped core mobile features for large financial services client in 4-week sprints, including Photo Check Deposit and Scheduled Payments, maintaining strict quality standards for production releases."
+      - "Shipped mobile check deposit and scheduled payments for a financial services client. Rebuilt the iOS home screen with Auto Layout."
     start_date: June 2013
     end_date: April 2014
 early-career:
-  - role: Web Developer and Database Administrator
+  - role: Web Developer and Database Management
     company: Space Science and Engineering Center
     location: Madison, WI
     start_date: June 2010
@@ -182,7 +183,7 @@ certificates:
     url: https://www.credly.com/badges/2c2f5a84-069f-4586-80cd-a469e710ddb0
     start_date: January 2025
     end_date: January 2028
-  - name: Google Cloud Professional Architect
+  - name: Google Cloud Professional Architect (expired)
     url: https://www.credly.com/badges/94d91931-c3cf-42d8-8cbf-48689dba91db
     start_date: May 2018
     end_date: May 2020

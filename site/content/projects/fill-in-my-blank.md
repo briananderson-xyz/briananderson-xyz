@@ -1,10 +1,12 @@
 ---
 title: Fill In My Blank
 date: 2012-09-01
-period: "2012 – 2014"
-summary: A mobile party game that allowed users to play with friends to create hilarious results using Blanks and Fillers.
+updated: 2026-12-16
+period: "Started in 2012"
+summary: "Four friends and I took the same class twice and built a game for Android and iPhone. I was the last developer left when we closed the company."
 tags: ["MobileGame", "iOS", "Android", "Java", "ObjectiveC", "Builder"]
 keywords: ["fimb", "party-game", "mobile-app"]
+skills: ["java"]
 outcome: "Consumer experience"
 projectType: "Mobile application"
 featuredImage: "/projects/fimb/app-icon-designer.jpg"
@@ -32,40 +34,31 @@ visualArchive:
       alt: "My Games"
 ---
 
-## Origin
+## We took the class twice
 
-Fill In My Blank started in a classroom. I was a CS major at **UW-Madison** taking a course called "Starting a Software Company," which was half business fundamentals, half build-something-real. Five of us, all CS majors and friends, teamed up with a simple pitch: take the energy of party games like Cards Against Humanity and put it on your phone, playable with friends anywhere.
+Four friends and I took a class called “Starting a Software Company” at UW–Madison.
+We were all computer science students. We made an
+Android party game with a Ruby on Rails server. We signed up for the class again so
+we could make the iPhone version.
 
-We built the first version that semester. A **Ruby on Rails** backend with an **Android** app. It worked well enough that we signed up for the class _again_ to build the **iOS** version in Objective-C.
+One player picked a sentence with a blank. Friends sent in answers and the player
+picked a winner. Someone with an Android phone could play with someone on an iPhone.
+That meant keeping the Java and Objective-C apps in sync through the same server.
 
-## What We Built
+## From a class project to an LLC
 
-**Fill In My Blank** let users play with their friends to create hilarious and often inappropriate results through a combination of _Blanks_ and _Fillers_. Real-time multiplayer sessions, cross-platform play between Android and iOS, and custom data synchronization that kept everything in sync.
+We formed Get Weird Games, raised $20,000 in seed funding and hired a designer. You can
+see the change in the login screens below. By our count, more than 8,000 people registered
+and about 500 played on a typical day at the peak.
 
-### Timeline
+## The last developer
 
-**September 2012 - January 2014**
+After graduation we scattered across the country for work. Within a year I was the
+only developer left. A change to a game we’d made for fun could mean spending an
+evening fixing two apps and a server after a full day at my job.
 
-### Technical Specs
+I tried moving the backend to Parse to cut down on maintenance. I was almost done with
+the rewrite when Facebook announced it was shutting Parse down.
 
-- **Native Development:** Built from the ground up using **Objective-C** (iOS) and **Java** (Android).
-- **Backend:** Ruby on Rails API server handling multiplayer sessions and user data.
-- **Architecture:** Real-time multiplayer sessions with custom data synchronization between platforms.
-
-## The Ride
-
-The game found traction fast. We hit **#1 in the Google Play Store** for the "Cards Against Humanity" search term, grew to **500 daily active users** at peak, and scaled to **over 8,000 registered users**. For five college students, that felt like the real thing.
-
-We did real VC pitches as part of the class and secured **$20K in seed funding**. We created an LLC called **Get Weird Games**, hired a designer to give the brand a proper identity. For a brief stretch, we were running a company.
-
-## What I Learned
-
-After graduation, reality set in. The five of us scattered across the country for jobs. One by one, team members got too busy to contribute. Within a year, I was the sole remaining developer, maintaining two native apps and a backend on top of a full-time job.
-
-I tried to simplify. I started rewriting the Ruby on Rails backend to **Facebook Parse** (and was eyeing Node.js) and got most of the way through the migration. Then Facebook announced Parse was shutting down. That was the signal.
-
-Maintaining Android, iOS, and a backend solo while working full-time wasn't sustainable. I'd spent about $5-6K of the funding on design, hosting, and developer accounts. I returned the rest in good faith and dissolved the company.
-
-The technical lessons were real: cross-platform architecture, API design, app store optimization. But the bigger lesson was about building with people. A startup needs sustained commitment, and "we'll work on it on weekends" doesn't survive five people in five cities with five new jobs. That experience shaped how I think about team dynamics, project sustainability, and knowing when to ship versus when to stop.
-
-Fill In My Blank didn't become a company. But it's the reason I call myself a builder.
+We’d spent about $5,000 to $6,000 on design, hosting and developer accounts.
+I returned the remaining seed money and dissolved the company.

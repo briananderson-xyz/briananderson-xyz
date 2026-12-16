@@ -1,11 +1,12 @@
 ---
 title: "Global E-commerce Ordering Platform"
 date: 2017-01-01
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2017 – 2020"
 summary: "I led product architecture for a food distributor’s new ordering platform. We moved ordering into independently deployable services while the mainframe still supplied inventory."
-tags: ["Architecture", "Ecommerce", "Microservices", "GKE", "Leader"]
+tags: ["Architecture", "Ecommerce", "Microservices", "Java", "SpringBoot", "GKE", "Leader"]
 keywords: ["gfs", "gordon-food-service", "ordering-platform", "modernization"]
+skills: ["java", "spring-boot", "kubernetes", "google-cloud", "firestore", "pub-sub", "spinnaker"]
 outcome: "Platform modernization"
 projectType: "Enterprise transformation"
 showTableOfContents: true
@@ -30,9 +31,13 @@ a year.
 
 ## Moving ordering in stages
 
-I led the work to split ordering into services on Google Kubernetes Engine. Teams could
+I led the work to split ordering into Java Spring Boot services on Google Kubernetes Engine. Teams could
 deploy a change to their part of the ordering flow independently. I also built ingestion
 services that brought product availability from the mainframe to the storefront.
+
+Moving the storefront first meant that each inventory lookup still depended on the
+older system. A busy ordering window was a bad time to discover how many times we
+were asking for the same product availability.
 
 We used caching for repeated reads and circuit breakers to limit the impact of a failing
 dependency during busy ordering windows. We completed the migration without interrupting

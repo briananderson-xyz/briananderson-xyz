@@ -1,7 +1,7 @@
 ---
 title: "Flow: Resuming a change after the session ends"
 date: 2026-05-24
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "Flow keeps the plan, check results and next step on disk so another session can pick up a change."
 tags:
@@ -49,6 +49,19 @@ it to read a long conversation and guess where to resume wastes time and leaves 
 Flow records each step under `.kontourai/flow/runs/`. A plan can be accepted while verification
 is still waiting for a result. The command `flow resume` reads those records and prints the next
 action. The person or agent taking over can follow the links back to the original checks.
+
+## Trying the handoff
+
+With [Flow installed](https://github.com/kontourai/flow), try this in a scratch directory.
+
+```sh
+flow init --demo
+flow resume demo
+```
+
+The demo stops at implementation. The plan has passed and the run is waiting for
+evidence of the change. The second command reads the record without starting a job.
+That makes it safe to ask where you left off before deciding who takes over.
 
 ## What happens when a check fails
 

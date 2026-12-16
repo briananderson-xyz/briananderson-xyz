@@ -6,6 +6,7 @@ export const prerender = true;
 
 interface FocusItem {
   heading: string;
+  href: string;
   body: string;
 }
 

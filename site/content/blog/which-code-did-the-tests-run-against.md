@@ -43,8 +43,8 @@ file names. Change the contents of the new test and the list looks identical.
 
 ## What Station records
 
-When we test [Station](/projects/station/) itself, we keep a record of each verification run called a receipt.
-The checks we run on Station’s own code identify the commit **and** compute a digest that
+When I test [Station](/projects/station/) itself, I keep a record of each verification run called a receipt.
+The checks I run on Station’s own code identify the commit **and** compute a digest that
 includes the tracked changes and untracked regular files. The check being requested and
 its toolchain also matter.
 

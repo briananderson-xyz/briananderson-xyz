@@ -24,7 +24,7 @@
 
 <SEO
   title="Blog | Brian Anderson"
-  description="dumping_core_memory.log - Thoughts, tutorials, and technical articles."
+  description="Notes on building software, testing AI applications and fixing mistakes in my own tools."
   canonical={getCanonicalUrl("/blog/")}
 />
 
@@ -34,8 +34,26 @@
     <h1 class="text-3xl font-bold tracking-tight">./blog</h1>
   </div>
   <p class="font-mono text-skin-muted mb-8 border-l-2 border-skin-border pl-4">
-    dumping_core_memory.log
+    I write about the software I build, the mistakes I find and the decisions I’d make differently.
   </p>
+
+  <nav aria-label="Start reading" class="mb-10 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+    <span class="font-bold text-skin-base">Start here</span>
+    <a
+      class="text-skin-accent underline"
+      href={addVariant("/blog/which-code-did-the-tests-run-against/", variant)}
+      >A fix during a test run</a
+    >
+    <a
+      class="text-skin-accent underline"
+      href={addVariant("/blog/make-agents-prove-their-facts/", variant)}
+      >Two dates on a camp listing</a
+    >
+    <a
+      class="text-skin-accent underline"
+      href={addVariant("/blog/smoke-tests-are-not-ai-evals/", variant)}>My nursing job score</a
+    >
+  </nav>
 
   <div class="flex flex-col gap-1 font-mono">
     <div class="grid grid-cols-12 text-xs text-skin-muted uppercase tracking-wider mb-2 px-4">

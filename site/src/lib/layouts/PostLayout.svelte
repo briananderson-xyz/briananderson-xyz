@@ -58,7 +58,9 @@
     <div
       class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-skin-muted"
     >
-      {#if metadata.projectDate}
+      {#if metadata.period}
+        <span data-testid="project-period">{metadata.period}</span>
+      {:else if metadata.projectDate}
         <span class="flex items-center gap-1 text-skin-base" data-testid="article-work-date">
           <span class="text-skin-accent">[WORK DATE]</span>
           {displayDate(metadata.projectDate)}
@@ -69,10 +71,15 @@
           {metadata.eventPeriod}
         </span>
       {/if}
-      <span class="flex items-center gap-1 text-skin-muted/80" data-testid="article-published-date">
-        <span>[PUBLISHED]</span>
-        {displayDate(metadata.date)}
-      </span>
+      {#if !metadata.period}
+        <span
+          class="flex items-center gap-1 text-skin-muted/80"
+          data-testid="article-published-date"
+        >
+          <span>[PUBLISHED]</span>
+          {displayDate(metadata.date)}
+        </span>
+      {/if}
       {#if metadata.readingTime}
         <span class="flex items-center gap-1">
           <span class="text-skin-accent">[TIME]</span>

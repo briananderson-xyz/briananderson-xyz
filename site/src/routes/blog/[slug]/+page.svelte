@@ -33,6 +33,7 @@
       headline: data.metadata.title,
       description: data.metadata.summary || data.metadata.title,
       datePublished: data.metadata.date,
+      temporalCoverage: data.metadata.eventPeriod ?? data.metadata.projectDate,
       author: {
         "@type": "Person",
         name: "Brian Anderson",

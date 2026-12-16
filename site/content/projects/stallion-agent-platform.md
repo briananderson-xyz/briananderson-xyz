@@ -1,7 +1,7 @@
 ---
 title: "Stallion Agent Platform"
 date: 2024-09-01
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2024 – Present"
 summary: "A local workspace for running agents and tracing which tools they called, how long each step took and what a run cost."
 tags: ["AgenticAI", "Observability", "MCP", "PlatformEngineering", "Builder"]
@@ -34,6 +34,14 @@ I could follow a run through those steps on my own computer.
 I used OpenTelemetry to trace agent runs and Prometheus and Grafana to compare latency,
 cost, tool usage and failures across runs. A graph can point me toward a slow period.
 A trace lets me look at the sequence of calls that produced it.
+
+## How I’d read a slow run
+
+Suppose two runs take the same amount of time. In one, the model spends most of
+it waiting for a tool server to start. In the other, the agent calls a fast tool
+over and over. I’d investigate startup in the first case and read the arguments
+to those repeated calls in the second. A total duration alone gives me no way
+to choose between them.
 
 ## Adding tools
 

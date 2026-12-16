@@ -1,7 +1,7 @@
 ---
 title: "Veritas: Which checks does this change need?"
 date: 2026-04-19
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "Veritas maps a diff to repository rules and shows which checks ran, which are missing and what needs another look."
 tags:
@@ -39,6 +39,12 @@ links:
     url: "/projects/kontour/"
     type: "case-study"
 ---
+
+## What if a change removes its own test?
+
+Suppose a pull request changes the deployment workflow and edits the rules to skip
+the required deployment check. A green result under the new rules leaves a reviewer
+with a question. Who agreed to drop that check?
 
 ## Start with a diff
 

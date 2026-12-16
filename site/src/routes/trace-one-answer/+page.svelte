@@ -35,10 +35,10 @@
     <p
       class="max-w-3xl border-l-2 border-skin-border pl-4 font-mono leading-relaxed text-skin-muted"
     >
-      Before using the chat or Fit Finder, you may want to know what text leaves your browser, what
-      the model can access, and what checks stand between a request and an answer. This is an
-      architecture and design walkthrough—not a recording of a real visitor request or proof of the
-      live deployment.
+      Chat sends your message and recent conversation to the API. Fit Finder sends the job
+      description and selected résumé. Gemini receives this text when the service uses the model.
+      Leave out names, contact information and anything confidential. The steps below explain the
+      design.
     </p>
   </header>
 
@@ -68,7 +68,7 @@
     </dl>
   </section>
 
-  <section aria-labelledby="answer-checks-heading" class="mt-14">
+  <section aria-labelledby="answer-checks-heading" class="my-14">
     <h2 id="answer-checks-heading" class="font-mono text-2xl font-bold text-skin-base">
       How answers are checked
     </h2>
@@ -86,6 +86,18 @@
         </p>
       </div>
     {:else}
+      {#if data.history.runs.length === 1}
+        {@const run = data.history.runs[0]}
+        <p class="mb-4 font-mono text-skin-base">
+          {run.counts.passed} of {run.counts.total} checks passed on {run.runDate}.
+          {run.suites
+            .map(
+              (suite) =>
+                `${suite.suiteId === "chat" ? "Chat" : suite.suiteId === "fit-finder" ? "Fit Finder" : suite.suiteId} (${suite.counts.passed}/${suite.counts.total})`
+            )
+            .join(" · ")}
+        </p>
+      {/if}
       <AiEvalTrend runs={data.history.runs} />
     {/if}
   </section>

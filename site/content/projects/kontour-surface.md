@@ -1,7 +1,7 @@
 ---
 title: "Surface: When does a verified fact expire?"
 date: 2026-04-24
-updated: 2026-12-15
+updated: 2026-12-16
 period: "2026 – Present"
 summary: "Surface checks the evidence for individual claims and flags missing, disputed or stale support."
 tags:
@@ -40,11 +40,14 @@ links:
     type: "case-study"
 ---
 
-## A camp can have the right address and the wrong price
+## Can I still count on pickup at five?
 
-A single “verified” badge on a listing hides which details someone checked. The address
-might still be accurate, the fee might be from last summer and two pages might disagree
-about the dates. Each field needs its own answer.
+In the [Survey example](/projects/kontour-survey/), I kept the existing hours after
+rejecting an unsupported update. A week later, suppose the provider removes the
+original schedule. The old review still explains why I picked five o’clock.
+I’d like someone to check those hours again before I rely on them.
+
+The address hasn’t changed. A reviewer should be able to leave it alone.
 
 Surface stores a claim alongside its sources and the rules for evaluating them. Given the
 same bundle, another tool can recompute the status and see why a value needs attention.

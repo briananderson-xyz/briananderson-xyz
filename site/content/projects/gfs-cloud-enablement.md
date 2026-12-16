@@ -1,8 +1,9 @@
 ---
 title: "Enterprise Cloud Enablement & ICDS"
 date: 2020-02-01
+updated: 2026-12-16
 period: "2020 – 2024"
-summary: "Standardizing GCP infrastructure, CI/CD pipelines, and data consolidation at scale."
+summary: "After the ordering migration, I helped teams share finance data and set up new cloud environments without rebuilding the same pipelines."
 tags: ["Terraform", "IaC", "GCP", "DevOps", "PlatformEngineering", "Ops"]
 keywords: ["gfs", "gordon-food-service", "icds", "cloud-enablement"]
 outcome: "Platform modernization"
@@ -14,32 +15,30 @@ links:
     type: "case-study"
 ---
 
-## The Challenge
+## How many copies of the same finance data do we need?
 
-**Gordon Food Service** is one of the largest foodservice distributors in North America, serving roughly 100,000 customers across the US and Canada. As GFS moved to the cloud, the challenge was twofold: standardizing how dozens of product teams provisioned and deployed infrastructure, and consolidating fragmented data sources that teams had been duplicating independently for core financial workflows.
+Teams at Gordon Food Service had been copying data into their own applications to support
+financial workflows. Each copy gave a team the data it needed. Each also left someone
+responsible for keeping another pipeline running.
 
-I joined as a **Senior Technical Principal** leading both the cloud enablement strategy and the data modernization effort.
+I led the cloud and data work that followed the [ordering platform](/projects/gfs-ordering-platform/).
+We had two opportunities to save other teams some work.
 
-## What I Built
+## Give applications one place to read
 
-### Cloud Enablement
+We built the Integrated Consumption Data Store (ICDS). Dataflow jobs brought the source
+records together in BigQuery. I led the work on an API running on Google Kubernetes Engine
+so applications could read the normalized records without taking on another copy.
 
-- **Infrastructure as Code:** Developed a comprehensive library of **Terraform** modules to standardize the deployment of GKE clusters, VPC networks, and Cloud SQL instances. These modules became the building blocks that every team used, ensuring consistency without limiting flexibility.
-- **Standardized Pipelines:** Built reusable CI/CD templates that integrated security scanning and automated testing into every deployment. Teams didn't have to think about compliance. It was already in the pipeline.
-- **Self-Service Provisioning:** Established repeatable patterns and infrastructure modules that gave product teams self-service capabilities while enforcing organizational compliance, security, and budgetary guardrails across GitLab, SonarCloud, NexusIQ, and Apigee.
+That put the work of interpreting the source data in one place. Teams could concentrate on
+what their own applications needed to do with it.
 
-### ICDS (Integrated Consumption Data Store)
+## Give teams a way to start a project
 
-- **Data Normalization:** Consolidated fragmented data sources into a centralized **BigQuery** repository using **Dataflow** batch pipelines, replacing multiple one-off data duplication patterns that teams had come to rely on for core financial workflows.
-- **Domain Access API Layer:** Built a standardized API layer deployed on **GKE** to provide consistent, governed access to the consolidated data, eliminating the need for teams to maintain their own data copies and dependencies.
+I also built a library of Terraform modules for networks, clusters and databases. Teams
+could provision an environment themselves. The shared pipelines ran tests and security
+checks, so a team setting up its first deployment inherited those checks.
 
-## Key Outcomes
-
-- Reduced environment provisioning time from **weeks to minutes**.
-- Ensured **100% compliance** with corporate security standards through automated guardrails.
-- Drove a **20% increase** in users ordering 90%+ of their volume online. The infrastructure directly enabled the digital experience.
-- This platform was the next phase of the GFS engagement, generalizing the cloud-native patterns first proven on the earlier [GFS Ordering Platform](/projects/gfs-ordering-platform/) into a paved road for every product team.
-
-## The Bigger Picture
-
-Platform engineering and data consolidation rarely get visibility. But everything that followed at GFS, including the ordering platform modernization and its recognition as a Google Cloud Customer Story, was built on top of what we established here.
+[Valtech’s account of the wider program](https://www.valtech.com/work/gordon-food-service-data-modernization/)
+includes a measure of customer behavior. Valtech reports a 20% increase in the segment of users ordering at least 90% of their volume online.
+That figure covers changes across the business. It doesn’t isolate the effect of our infrastructure work.

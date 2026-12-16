@@ -11,7 +11,7 @@
     publisher: "Valtech"
     url: "https://www.valtech.com/en-us/work/discover/"
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: gfs-deployment-velocity
   homepageOrder:
@@ -27,7 +27,7 @@
     publisher: "Google Cloud"
     url: "https://cloud.google.com/customers/gordon-food-service"
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: discover-deployment-lead-time
   homepageOrder:
@@ -40,7 +40,7 @@
     excerpt: "Teams adopting the pipeline cut deployment lead time by 90%."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: kiro-activity-ranking
   homepageOrder: {}
@@ -51,7 +51,7 @@
     excerpt: "Top 0.03% of global Kiro CLI usage, as of April 2026."
   evidenceState: self-reported
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: gfs-zero-downtime
   homepageOrder:
@@ -63,7 +63,7 @@
     excerpt: "We completed the migration without interrupting customer orders."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: stallion-observability
   homepageOrder:
@@ -76,11 +76,10 @@
     excerpt: "I used OpenTelemetry to trace agent runs and Prometheus and Grafana to compare latency, cost, tool usage and failures across runs."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: kiro-prompt-evaluation
   homepageOrder:
-    leader: 4
     builder: 2
   text: "Tested AI workflows with promptfoo to catch conflicting instructions before release"
   caseStudyRoute: /projects/kiro-agent-workflows/
@@ -89,7 +88,7 @@
     excerpt: "I used promptfoo to test prompt changes before release and look for contradictory instructions."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: stallion-mcp-orchestration
   homepageOrder:
@@ -101,16 +100,53 @@
     excerpt: "Stallion starts and stops the MCP servers that provide tools to the agents."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
 
 - id: campfit-review
   homepageOrder:
     builder: 1
-  text: "Built a Denver camp directory where people review AI-extracted details before publication"
+  text: "Built a Colorado camp directory where people review AI-extracted details before publication"
   caseStudyRoute: /projects/campfit/
   source:
     path: projects/campfit.md
     excerpt: "A reviewer checks each proposed value against its source before it appears in the directory."
   evidenceState: documented
   freshness:
-    reviewedAt: 2026-12-15
+    reviewedAt: 2026-12-16
+
+- id: openshift-migration-team
+  homepageOrder:
+    leader: 4
+  text: "Led a team of four that moved 14 credit card applications to OpenShift in six months"
+  caseStudyRoute: /projects/openshift-migration/
+  source:
+    path: projects/openshift-migration.md
+    excerpt: "I led a team of four that moved 14 credit card applications to OpenShift in six months."
+  evidenceState: documented
+  freshness:
+    reviewedAt: 2026-12-16
+
+- id: online-ordering-share
+  homepageOrder: {}
+  text: "Growth in the share of customers placing most of their orders online"
+  caseStudyRoute: /projects/gfs-cloud-enablement/
+  source:
+    path: projects/gfs-cloud-enablement.md
+    excerpt: "Valtech reports a 20% increase in the segment of users ordering at least 90% of their volume online."
+  evidenceState: externally-corroborated
+  corroboration:
+    publisher: "Valtech"
+    url: "https://www.valtech.com/work/gordon-food-service-data-modernization/"
+  freshness:
+    reviewedAt: 2026-12-16
+
+- id: game-registration
+  homepageOrder: {}
+  text: "Over 8,000 registered players for Fill In My Blank"
+  caseStudyRoute: /projects/fill-in-my-blank/
+  source:
+    path: projects/fill-in-my-blank.md
+    excerpt: "By our count, more than 8,000 people registered and about 500 played on a typical day at the peak."
+  evidenceState: self-reported
+  freshness:
+    reviewedAt: 2026-12-16

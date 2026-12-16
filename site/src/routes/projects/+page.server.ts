@@ -19,7 +19,14 @@ export const load = async () => {
       skills: projectSkills(metadata)
     });
   }
-  const featured = ["station", "discover-trident", "gfs-ordering-platform", "campfit", "kontour"];
+  const featured = [
+    "station",
+    "campfit",
+    "openshift-migration",
+    "discover-trident",
+    "gfs-ordering-platform",
+    "kontour"
+  ];
   const rank = (slug: string) => {
     const index = featured.indexOf(slug);
     return index === -1 ? featured.length : index;

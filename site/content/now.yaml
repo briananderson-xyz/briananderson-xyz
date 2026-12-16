@@ -1,17 +1,20 @@
 title: "Recent work"
 description: "A selection of projects and writing from 2026."
-updated: "2026-12-15"
+updated: "2026-12-16"
 intro: "These are highlights from 2026. For the full list, browse my projects and writing."
 focus:
   - heading: "Reviewing code in Station"
+    href: "/projects/station/"
     body: >
-      At Kontour AI we released Station Nightly for testing. A task keeps the coding
+      I released Station Nightly for testing. A task keeps the coding
       agent’s conversation, the patch and the results of checks together.
   - heading: "Comparing summer camps"
+    href: "/projects/campfit/"
     body: >
-      I turned my spreadsheet of Denver summer camps into CampFit. I built a review step
-      so someone can check extracted dates and prices against the original listing.
+      CampFit grew from a Denver spreadsheet into a Colorado camp directory. I use Kontour’s
+      libraries to check dates and prices and find weeks that work for multiple families.
   - heading: "Scheduling jobs on a laptop"
+    href: "/projects/boo-agent-scheduler/"
     body: >
       I wrote Boo in Rust to handle a problem I kept running into with scheduled tasks.
       My laptop sleeps through them. Boo records missed runs and catches up when it wakes.

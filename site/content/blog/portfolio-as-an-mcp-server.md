@@ -1,9 +1,9 @@
 ---
 title: I turned my portfolio into an MCP server
 date: 2026-07-09
-updated: 2026-07-12
+updated: 2026-12-16
 projectDate: 2026-07-03
-summary: "A portfolio should not make an agent scrape a page and guess. Mine now publishes the same work as human pages, structured files, a content index, and a small MCP interface, with the limits stated plainly."
+summary: "Two ways to ask my portfolio about Rust gave me different answers. I could reproduce the problem without calling a model."
 tags: ["MCP", "AgenticAI", "SvelteKit", "DataProvenance", "Builder"]
 keywords:
   [
@@ -16,9 +16,6 @@ keywords:
   ]
 showTableOfContents: true
 links:
-  - label: "Try the MCP server"
-    url: "https://api.briananderson.xyz/mcp"
-    type: "live"
   - label: "Read the agent guide"
     url: "/llms.txt"
     type: "docs"
@@ -27,72 +24,48 @@ links:
     type: "docs"
 ---
 
-Most portfolios are built for one reader: a person with a browser. That is still the reader who matters most. But increasingly, the first pass is made by something else: an ATS, a search crawler, a recruiter using an AI assistant, or an agent trying to answer a specific question.
+Ask my portfolio for Rust projects and you’ll find [Boo](/projects/boo-agent-scheduler/)
+and [mqtt-recorder](/projects/mqtt-recorder/). When I asked the skills tool for Rust
+in development, I got an empty list.
 
-The usual response is to make the HTML easier to scrape. I wanted a cleaner contract. If a machine wants to know what I have built, it should not have to infer a career from CSS and navigation labels. It should be able to ask the portfolio directly.
+I’d given an AI assistant two ways to answer the same question. They disagreed
+before a model got involved.
 
-So this site now has an MCP server.
+## Try the lookup
 
-## One source, several representations
+Copy the server address from the MCP section of the [agent guide](/llms.txt) into
+an MCP client and choose Streamable HTTP. These are the arguments for two read-only
+tool calls.
 
-The important design choice was not MCP. It was refusing to create a second, machine-only biography that could drift away from the public site.
+```text
+search_projects  {"query":"Rust"}
+search_skills    {"query":"Rust"}
+```
 
-The source material remains deliberately boring:
+The first searches titles, summaries, tags and keywords. Both projects had Rust tags.
+The second starts from the skills in my résumé, where I’d left Rust out. It couldn’t
+get as far as looking for a project.
 
-- Markdown for project case studies like [Kontour](/projects/kontour/) and essays like [Make agents prove their facts](/blog/make-agents-prove-their-facts/).
-- YAML for the leader, ops, and builder resume variants.
-- A small, structured [proof ledger](/proof/) for selected claims and their published sources.
+## A second mistake in the same index
 
-The build validates that material, then turns it into several representations for different readers:
+I’d also grouped Java and Spring Boot together. I wrote an Android game in Java,
+with Ruby on Rails on the server. That game appeared as my only evidence for Spring
+Boot. Meanwhile, the [ordering system](/projects/gfs-ordering-platform/) where I’d
+used Spring Boot was missing.
 
-- Normal prerendered pages for people.
-- Raw Markdown mirrors for agents that want the actual article or case study body.
-- [`llms.txt`](/llms.txt) as a map of the useful machine-readable endpoints, plus [`llms-full.txt`](/llms-full.txt) as a whole-site text archive.
-- [`resume.json`](/resume.json) for tools that understand JSON Resume, and [`resume.md`](/resume.md) for tools that want plain text.
-- JSON-LD on the human pages for search engines.
-- A versioned [`content-index.json`](/content-index.json) that connects skills, experience, projects, and posts.
+I gave Java, Spring Boot and Rust separate entries. I also added checks for the
+relationships I care about. The game belongs under Java. The ordering system belongs
+under both Java and Spring Boot. Both Rust tools have to show up for Rust.
 
-That gives me one authored fact and several delivery formats, not several facts that happen to sound similar.
+## Why I keep the two tools
 
-## The content index is the real interface
+Sometimes I want to browse anything that mentions a technology. Other times
+I want a short list of work I can point to when someone asks where I’ve used it.
+Keeping those requests separate gives me a way to spot an omission.
 
-An agent does not need every word on the site for every question. If someone asks whether I have worked with a technology, sending the full resume and every case study to a model would be expensive and noisy.
+The MCP server shares the [content index](/content-index.json) with Chat and Fit Finder.
+It also offers `get_resume`, `ask_brian` and `analyze_fit`. The last two can call Gemini.
+The two lookups above run against the index alone.
 
-At build time, the site turns the content into a compact index. Stable skill IDs and explicit aliases connect a skill to the projects or posts that evidence it. Project and blog slugs are validated. The output is content-addressed, so a changed index receives a new immutable filename while a small pointer identifies the current version.
-
-The AI service uses that index through narrow tools: search skills, search projects, fetch a project, search experience, or get a resume summary. Retrieval happens before generation. The model is still probabilistic, but the material it can retrieve comes from the same content a person can inspect on this site.
-
-That distinction matters. A generated answer is not the source. The project page is.
-
-## MCP made the same tools portable
-
-The shared Express implementation and container image expose the MCP endpoint alongside Chat and Fit Finder. Chat and Fit Finder deploy as separate Cloud Run services; the repository alone does not prove which live service the Cloudflare Worker routes `/mcp` to. That provider routing remains external verification, not an architectural fact I can infer from source.
-
-The MCP implementation uses Streamable HTTP and is stateless, which fits an ephemeral, multi-instance runtime: each request gets a fresh MCP server and transport instead of depending on an in-memory session.
-
-The tools are intentionally small:
-
-- `get_resume` returns one of the three public resume variants.
-- `search_projects` and `search_skills` query the same content index used by the site assistant.
-- `ask_brian` uses the same grounded chat handler.
-- `analyze_fit` uses the same Fit Finder path and its structured response.
-
-That reuse is the point. MCP is another doorway into the portfolio, not another implementation of it. The [Trace One Answer](/trace-one-answer/) page maps the request from browser or MCP client through the edge, Cloud Run, content tools, and Gemini.
-
-## What this does not prove
-
-Machine-readable is not the same as trustworthy.
-
-An MCP client can discover a project more reliably than it can by scraping a card, but it can still receive a generated answer that is incomplete. A content index can connect evidence to a skill, but it is only as current as the last successful content build and deployment. A public endpoint also creates a cost and abuse surface, so it sits behind origin verification, bounded input, rate controls, and a kill switch. The repository defines a shared Cloudflare edge contract, but live provider activation is external state and should not be inferred from code alone.
-
-I also do not publish everything I know or everything I have done. This is a curated public dataset, not an identity oracle. Confidential work stays confidential. The MCP server makes the published boundary easier to query; it does not move that boundary.
-
-## Why I think portfolios are heading here
-
-The web page is not going away. It is where voice, judgment, and context live. But the page is becoming one representation among several.
-
-A useful portfolio should let a person browse, let a recruiter parse, let a search engine understand, and let an agent ask a narrow question without inventing the answer from markup. More importantly, all four should land on the same source material.
-
-That is what I mean by a machine-readable identity: not a synthetic version of me for bots, but a stable set of public facts that can be rendered, queried, and traced back to something a human can read.
-
-The endpoint is the flashy part. The durable part is the content model underneath it.
+If you’re building something similar, ask it about a technology you used on a side
+project and left off your résumé. That’s where I’d start testing.

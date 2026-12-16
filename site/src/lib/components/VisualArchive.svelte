@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Lightbox from './Lightbox.svelte';
-  import type { VisualArchiveImage } from '$lib/types';
+  import Lightbox from "./Lightbox.svelte";
+  import type { VisualArchiveImage } from "$lib/types";
 
   interface Props {
     images: VisualArchiveImage[];
@@ -29,7 +29,7 @@
       {#each images as img, i}
         <button
           onclick={() => open(i)}
-          class="border border-skin-border bg-skin-page/50 p-2 rounded-lg cursor-pointer hover:border-skin-accent/50 transition-all group overflow-hidden flex items-center justify-center min-h-[150px]"
+          class="border border-skin-border bg-skin-page/50 p-2 rounded-lg cursor-pointer hover:border-skin-accent/50 transition-all group overflow-hidden flex items-center justify-center min-h-[150px] flex-col gap-2"
           aria-label="View {img.alt}"
         >
           <img
@@ -39,6 +39,9 @@
             decoding="async"
             class="max-w-full h-auto object-contain grayscale group-hover:grayscale-0 transition-all"
           />
+          {#if img.caption}
+            <span class="text-sm leading-relaxed text-skin-muted">{img.caption}</span>
+          {/if}
         </button>
       {/each}
     </div>

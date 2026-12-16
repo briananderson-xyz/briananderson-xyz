@@ -17,19 +17,22 @@ links:
 visualArchive:
   images:
     - path: "/projects/fairview/desktop_home_dark.png"
-      alt: "Desktop Home - Dark Theme"
+      alt: "Desktop home page with program navigation in dark mode"
+      caption: "Parents can jump to programs from the main navigation."
     - path: "/projects/fairview/desktop_home_light.png"
-      alt: "Desktop Home - Light Theme"
+      alt: "Programs and enrollment on the light home page"
     - path: "/projects/fairview/mobile_home_dark.png"
-      alt: "Mobile Home - Dark Theme"
+      alt: "Home page on a phone in dark mode"
     - path: "/projects/fairview/mobile_home_light.png"
-      alt: "Mobile Home - Light Theme"
+      alt: "Home page on a phone in light mode"
     - path: "/projects/fairview/mobile_footer_dark.png"
-      alt: "Mobile Footer - Dark Theme"
+      alt: "Hours and contact details together on a phone"
+      caption: "Hours and directions stay together on a small screen."
     - path: "/projects/fairview/desktop_footer_light.png"
-      alt: "Desktop Footer - Light Theme"
+      alt: "Directions, hours and phone number in the desktop footer"
     - path: "/projects/fairview/theme_options.png"
-      alt: "Theme Options UI"
+      alt: "WordPress theme settings for staff"
+      caption: "Staff can update the site from WordPress."
 ---
 
 ## From a few edits to a new theme

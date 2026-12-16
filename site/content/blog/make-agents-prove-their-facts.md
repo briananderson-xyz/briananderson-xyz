@@ -26,7 +26,7 @@ registration pages open while I worked. Once I had software doing the reading, I
 to get back to the right sentence.
 
 CampFit uses Traverse to read provider pages against a common set of fields. Each extracted
-value arrives as a proposal with its source. In the [Survey workbench](/projects/kontour-survey/),
+value arrives as a proposal with its source. In CampFit’s review screen, built with [Survey](/projects/kontour-survey/),
 I can compare it with the published value and read the passage that led to the change.
 
 In this example I’d keep June 8 as the session start and reject it as the registration date.

@@ -1,8 +1,8 @@
 ---
 title: "Kiro Agent Workflows & Eval Harnesses"
-date: 2024-09-01
-updated: 2026-12-15
-period: "2024 – Present"
+date: 2026-04-05
+updated: 2026-12-16
+period: "2026"
 summary: "How I use Kiro for AWS documentation lookups, implementation and review, and how I test prompt changes with promptfoo."
 tags: ["AgenticAI", "DeveloperProductivity", "Evals", "PromptEngineering", "Builder"]
 keywords: ["kiro", "agent-workflows", "promptfoo", "evals", "developer-productivity"]
@@ -16,7 +16,13 @@ links:
     type: "website"
 ---
 
-## A documentation lookup and a code change need different instructions
+## Should the assistant start editing?
+
+Suppose I ask for two ways to fix a problem. One instruction tells the assistant to
+implement its recommendation. Another tells it to wait for my decision. I want to
+catch that conflict while testing the instructions, before I use them on a repository.
+
+## Where I use Kiro
 
 When I ask about an AWS service, I want a reference I can check. When I ask for a code
 change, I want to know how to verify it. A workflow that jumps straight from a question
@@ -29,9 +35,8 @@ to keep after the session ends.
 ## Testing the instructions
 
 I used promptfoo to test prompt changes before release and look for contradictory instructions.
-For example, one instruction might say to implement the proposed solution, while another
-says to wait for a decision. A question about possible approaches is a useful test of which
-instruction wins.
+For the question above, I can check whether the assistant compares the options and stops
+with the choice still open. Then I can give it a decision and check that it starts the work.
 
 ## What I could measure
 
